@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Testimonial from '../components/Testimonial.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getUpcomingEvents, displayName, formatDate } from '../lib/events';
+import { heroSlides, stats, values, commitments, testimonials, gallery, superhalfs, site } from '../data/site';
+
+const events = await getUpcomingEvents();
+const next = events[0];
+const hero = heroSlides[0];
+---
+<Base overlayHeader>
+  <!-- Hero -->
+  <section class="relative flex min-h-[92vh] items-end overflow-hidden bg-navy-950 text-white">
+    <img src={hero.src} alt={hero.alt} class="absolute inset-0 size-full object-cover" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/55 to-navy-950/20"></div>
+    <div class="container-page relative pb-16 pt-40 sm:pb-24">
+      <p class="eyebrow">Marathon travel for Indian runners</p>
+      <h1 class="h-display mt-4 max-w-5xl text-6xl sm:text-8xl">Run the world.<br /><span class="text-flame-500">We handle the rest.</span></h1>
+      <p class="mt-6 max-w-2xl text-lg text-navy-100 sm:text-xl">
+        Guaranteed race entry, travel, stay and on-ground support for the world’s best marathons and half marathons, so all you have to do is run.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="/events/" class="btn-primary">See upcoming races <Icon name="arrow" class="size-4" /></a>
+        <a href="/contact/" class="btn-ghost">Plan a custom trip</a>
+      </div>
+      {next && (
+        <a href={`/events/${next.slug}/`} class="mt-12 inline-flex items-center gap-4 rounded-2xl bg-white/10 p-3 pr-6 ring-1 ring-white/20 backdrop-blur transition hover:bg-white/15">
+          <span class="rounded-xl bg-flame-500 px-3 py-2 text-xs font-bold uppercase tracking-wider">Next race</span>
+          <span class="text-sm"><strong>{displayName(next)}</strong> · {formatDate(next.date)}</span>
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="border-b border-navy-100 bg-white">
+    <dl class="container-page grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4">
+      {stats.map((s) => (
+        <div class="flex flex-col-reverse text-center md:border-r md:border-navy-100 md:last:border-0">
+          <dt class="mt-1 text-sm text-navy-900/60">{s.label}</dt>
+          <dd class="h-display text-4xl text-navy-700 sm:text-5xl">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- Upcoming -->
+  <section class="bg-sand-50 py-20 sm:py-28">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow="Upcoming adventures" title="Pick your next <span class='text-flame-500'>start line</span>" />
+        <a href="/events/" class="btn-navy">All {events.length} races <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {events.slice(0, 4).map((e) => <EventCard event={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-2">
+      <div class="relative">
+        <img src={heroSlides[1].src} alt={heroSlides[1].alt} loading="lazy" class="aspect-[4/5] w-full rounded-3xl object-cover sm:aspect-[4/3] lg:aspect-[4/5]" />
+        <div class="absolute -bottom-6 -right-2 rounded-2xl bg-navy-700 p-6 text-white shadow-xl sm:-right-6">
+          <div class="h-display text-5xl text-flame-400">{site.yearsInBusiness}+</div>
+          <div class="mt-1 text-sm font-semibold">years of sports travel</div>
+        </div>
+      </div>
+      <div>
+        <SectionHeading eyebrow="About us" title="Built by runners, <span class='text-flame-500'>for runners</span>" />
+        <div class="mt-6 space-y-4 text-lg leading-relaxed text-navy-900/75">
+          <p>CYRUNS Miles combines world-class races with unforgettable travel. Explore new routes, conquer challenging courses and immerse yourself in vibrant cultures.</p>
+          <p>Our team provides full support and a worry-free package, so you can focus solely on your run. Our founder is a marathoner and coach with over 100 races behind him, so every itinerary is built around what athletes actually need.</p>
+        </div>
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+          {commitments.slice(0, 4).map((c) => (
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 size-5 shrink-0 text-flame-500" /><span class="font-semibold text-navy-900">{c.title}</span></li>
+          ))}
+        </ul>
+        <a href="/about/" class="btn-navy mt-9">Our story <Icon name="arrow" class="size-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SuperHalfs -->
+  <section class="relative overflow-hidden bg-navy-900 py-20 text-white sm:py-28">
+    <div class="container-page grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+      <div>
+        <SectionHeading dark eyebrow="SuperHalfs" title="Six cities. <span class='text-flame-400'>One SuperMedal.</span>" intro={superhalfs.intro} />
+        <dl class="mt-10 grid max-w-md grid-cols-3 gap-6">
+          {superhalfs.stats.map((s) => (
+            <div class="flex flex-col-reverse"><dd class="h-display text-5xl text-flame-400">{s.value}</dd><dt class="mt-1 text-sm text-navy-200">{s.label}</dt></div>
+          ))}
+        </dl>
+        <ul class="mt-10 flex flex-wrap gap-2">
+          {superhalfs.cities.map((c) => <li class="rounded-full border border-white/20 px-4 py-1.5 text-sm font-semibold">{c}</li>)}
+        </ul>
+        <a href="/superhalfs/" class="btn-primary mt-10">Explore the series <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <img src={superhalfs.image} alt="CYRUNS Miles runners at a SuperHalfs race" loading="lazy" class="w-full rounded-3xl object-cover shadow-2xl" />
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading align="center" eyebrow="Our core values" title="How we <span class='text-flame-500'>run things</span>" />
+      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v, i) => (
+          <div class="rounded-2xl bg-navy-50 p-7">
+            <span class="h-display text-5xl text-navy-200">0{i + 1}</span>
+            <h3 class="mt-4 text-xl font-extrabold uppercase italic text-navy-900">{v.title}</h3>
+            <p class="mt-3 leading-relaxed text-navy-900/70">{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="bg-sand-50 py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading eyebrow="Runner stories" title="What our runners <span class='text-flame-500'>say</span>" />
+      <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {testimonials.slice(0, 3).map((t) => <Testimonial t={t} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery teaser -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow="Gallery" title="Miles <span class='text-flame-500'>we’ve run</span>" />
+        <a href="/gallery/" class="btn-navy">View gallery <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <div class="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {gallery.slice(0, 8).map((g, i) => (
+          <img src={g.src} alt={g.alt} loading="lazy" class:list={['size-full rounded-2xl object-cover', i === 0 ? 'col-span-2 row-span-2 aspect-square' : 'aspect-square']} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

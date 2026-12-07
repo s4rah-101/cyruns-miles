@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site, faqs, heroSlides } from '../data/site';
+import { getUpcomingEvents, displayName } from '../lib/events';
+
+const races = (await getUpcomingEvents()).map(displayName);
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+---
+<Base title="Contact" description="Plan your next race with CYRUNS Miles. Send an enquiry, call or WhatsApp us." overlayHeader>
+  <PageHero eyebrow="Get in touch" title="Let’s plan your <span class='text-flame-500'>next race</span>" intro="Tell us where you want to run. We usually reply within a day." image={heroSlides[2].src} />
+
+  <section class="py-16 sm:py-24">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_400px]">
+      <form id="enquiry" method="post" action={endpoint || undefined} data-endpoint={endpoint} data-email={site.email} data-whatsapp={site.whatsapp}
+        class="grid gap-5 rounded-3xl bg-white p-7 shadow-xl ring-1 ring-navy-100 sm:grid-cols-2 sm:p-10">
+        <h2 class="text-2xl font-extrabold uppercase italic text-navy-900 sm:col-span-2">Send an enquiry</h2>
+        <label class="grid gap-1.5 text-sm font-semibold text-navy-900">Full name
+          <input name="name" required autocomplete="name" class="rounded-xl border border-navy-200 px-4 py-3 font-normal focus:border-navy-700 focus:outline-none" />
+        </label>
+        <label class="grid gap-1.5 text-sm font-semibold text-navy-900">Email
+          <input name="email" type="email" required autocomplete="email" class="rounded-xl border border-navy-200 px-4 py-3 font-normal focus:border-navy-700 focus:outline-none" />
+        </label>
+        <label class="grid gap-1.5 text-sm font-semibold text-navy-900">Phone / WhatsApp
+          <input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ()-]{10,16}" placeholder="+91" class="rounded-xl border border-navy-200 px-4 py-3 font-normal focus:border-navy-700 focus:outline-none" />
+        </label>
+        <label class="grid gap-1.5 text-sm font-semibold text-navy-900">Race you’re interested in
+          <select name="race" class="rounded-xl border border-navy-200 bg-white px-4 py-3 font-normal focus:border-navy-700 focus:outline-none">
+            <option value="">Not sure yet / something else</option>
+            {races.map((r) => <option>{r}</option>)}
+          </select>
+        </label>
+        <label class="grid gap-1.5 text-sm font-semibold text-navy-900 sm:col-span-2">Message
+          <textarea name="message" rows="5" required placeholder="Number of runners, travel dates, questions…" class="rounded-xl border border-navy-200 px-4 py-3 font-normal focus:border-navy-700 focus:outline-none"></textarea>
+        </label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+          <button type="submit" class="btn-primary">Send enquiry <Icon name="arrow" class="size-4" /></button>
+          <p data-status role="status" class="text-sm font-semibold"></p>
+        </div>
+      </form>
+
+      <aside class="space-y-6">
+        <div class="rounded-3xl bg-navy-900 p-8 text-white">
+          <h2 class="text-lg font-extrabold uppercase italic">Talk to us directly</h2>
+          <ul class="mt-5 space-y-4">
+            <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-flame-400"><Icon name="whatsapp" />WhatsApp</a></li>
+            <li><a href={site.phoneHref} class="flex items-center gap-3 hover:text-flame-400"><Icon name="phone" />{site.phone}</a></li>
+            <li><a href={`mailto:${site.email}`} class="flex items-center gap-3 hover:text-flame-400"><Icon name="mail" />{site.email}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold uppercase italic text-navy-900">Common questions</h2>
+          <div class="mt-4 divide-y divide-navy-100 rounded-2xl ring-1 ring-navy-100">
+            {faqs.map((f) => (
+              <details class="group p-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-navy-900">
+                  {f.q}<span class="text-flame-500 transition group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-3 text-navy-900/70">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#enquiry')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  // Pre-select a race passed as ?race=… from an event page
+  const preset = new URLSearchParams(location.search).get('race');
+  if (preset) {
+    const sel = form.elements.namedItem('race') as HTMLSelectElement;
+    if (![...sel.options].some((o) => o.value === preset)) sel.add(new Option(preset));
+    sel.value = preset;
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (data.get('_gotcha')) return;
+    const endpoint = form.dataset.endpoint;
+    if (endpoint) {
+      status.textContent = 'Sending…';
+      status.className = 'text-sm font-semibold text-navy-700';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        form.reset();
+        status.textContent = 'Thanks! We’ll be in touch shortly.';
+        status.className = 'text-sm font-semibold text-green-700';
+      } catch {
+        status.textContent = `Something went wrong. Please email ${form.dataset.email} or WhatsApp us.`;
+        status.className = 'text-sm font-semibold text-red-700';
+      }
+      return;
+    }
+    // No form backend configured: hand the enquiry to WhatsApp, pre-filled.
+    const text = [
+      `Hi CYRUNS Miles, I'm ${data.get('name')}.`,
+      data.get('race') ? `Race: ${data.get('race')}` : '',
+      `${data.get('message')}`,
+      `Email: ${data.get('email')} | Phone: ${data.get('phone')}`,
+    ].filter(Boolean).join('\n');
+    window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    status.textContent = 'Opening WhatsApp with your enquiry…';
+    status.className = 'text-sm font-semibold text-green-700';
+  });
+</script>

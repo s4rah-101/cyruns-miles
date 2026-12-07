@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getUpcomingEvents, displayName, formatDate, splitFacts, isSuperHalf, cityOf, type MilesEvent } from '../../lib/events';
+import { site, commitments } from '../../data/site';
+
+export async function getStaticPaths() {
+  const events = await getUpcomingEvents();
+  return events.map((event) => ({ params: { slug: event.slug }, props: { event, all: events } }));
+}
+interface Props { event: MilesEvent; all: MilesEvent[] }
+const { event, all } = Astro.props;
+const name = displayName(event);
+const { intro, facts } = splitFacts(event);
+// The CMS event date is authoritative; drop any "Race Date" line from the free text.
+const raceFacts = [
+  { label: 'Race date', value: formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), icon: 'calendar' },
+  { label: 'Location', value: event.location, icon: 'pin' },
+  ...facts.filter((f) => !/race date/i.test(f.label)).map((f) => ({
+    ...f,
+    icon: /distance/i.test(f.label) ? 'route' : /time/i.test(f.label) ? 'clock' : /finish/i.test(f.label) ? 'flag' : 'pin',
+  })),
+];
+const enquiry = `Hi CYRUNS Miles, I'm interested in the ${name} (${formatDate(event.date)}). Please share package details.`;
+const others = all.filter((e) => e.slug !== event.slug).slice(0, 4);
+const description = intro[0] ?? `${name} travel package with CYRUNS Miles.`;
+---
+<Base title={name} description={description} image={event.banner ?? event.poster ?? undefined} overlayHeader>
+  <section class="relative overflow-hidden bg-navy-950 pb-14 pt-36 text-white sm:pt-44">
+    {event.banner && <img src={event.banner} alt="" class="absolute inset-0 size-full object-cover opacity-45" fetchpriority="high" />}
+    <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/20"></div>
+    <div class="container-page relative">
+      <nav aria-label="Breadcrumb" class="text-sm text-navy-200"><a href="/events/" class="hover:text-white">Races</a> / <span>{cityOf(event)}</span></nav>
+      {isSuperHalf(event) && <p class="eyebrow mt-6">SuperHalfs series</p>}
+      <h1 class="h-display mt-3 max-w-4xl text-5xl sm:text-7xl">{name}</h1>
+      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-navy-100">
+        <span class="flex items-center gap-2"><Icon name="calendar" />{formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+        <span class="flex items-center gap-2"><Icon name="pin" />{event.location}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-20">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_380px]">
+      <article class="prose-miles max-w-none text-lg">
+        {intro.map((p, i) => i === 0 ? <p class="!text-xl !font-semibold !text-navy-900">{p}</p> : <p>{p}</p>)}
+
+        <h2 class="mb-5 mt-12 text-2xl font-extrabold uppercase italic text-navy-900">What we take care of</h2>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {commitments.map((c) => (
+            <li class="flex gap-3 rounded-xl bg-navy-50 p-4">
+              <Icon name="check" class="mt-0.5 size-5 shrink-0 text-flame-500" />
+              <div><div class="font-bold text-navy-900">{c.title}</div><div class="text-sm text-navy-900/70">{c.text}</div></div>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <aside class="lg:sticky lg:top-28 lg:self-start">
+        <div class="rounded-3xl bg-white p-7 shadow-xl ring-1 ring-navy-100">
+          <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-flame-500">Race details</h2>
+          <dl class="mt-5 space-y-4">
+            {raceFacts.map((f) => (
+              <div class="flex gap-3">
+                <Icon name={f.icon} class="mt-0.5 size-5 shrink-0 text-navy-500" />
+                <div><dt class="text-xs font-semibold uppercase tracking-wider text-navy-900/50">{f.label}</dt><dd class="font-semibold text-navy-900">{f.value}</dd></div>
+              </div>
+            ))}
+          </dl>
+          {event.status === 'Closed'
+            ? <p class="mt-7 rounded-xl bg-red-50 p-4 text-center font-bold text-red-700">Sold out. Ask us about the waitlist.</p>
+            : null}
+          <div class="mt-7 grid gap-3">
+            {event.registrationUrl && event.status !== 'Closed' && (
+              <a href={event.registrationUrl} target="_blank" rel="noopener" class="btn-primary">Register now</a>
+            )}
+            <a href={`/contact/?race=${encodeURIComponent(name)}`} class:list={[event.registrationUrl ? 'btn-navy' : 'btn-primary']}>Enquire about this race</a>
+            <a href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(enquiry)}`} target="_blank" rel="noopener" class="btn border border-navy-200 text-navy-900 hover:bg-navy-50">WhatsApp us</a>
+          </div>
+        </div>
+        {event.poster && <img src={event.poster} alt={`${name} poster`} loading="lazy" class="mt-6 w-full rounded-3xl" />}
+      </aside>
+    </div>
+  </section>
+
+  {others.length > 0 && (
+    <section class="bg-sand-50 py-16 sm:py-20">
+      <div class="container-page">
+        <h2 class="h-display text-3xl text-navy-900 sm:text-4xl">More <span class="text-flame-500">races</span></h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{others.map((e) => <EventCard event={e} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>

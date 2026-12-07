@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import EventCard from '../../components/EventCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { getUpcomingEvents } from '../../lib/events';
+import { heroSlides } from '../../data/site';
+
+const events = await getUpcomingEvents();
+// Group by year-month for a calendar-style list
+const groups = new Map<string, typeof events>();
+for (const e of events) {
+  const key = new Date(e.date + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  groups.set(key, [...(groups.get(key) ?? []), e]);
+}
+---
+<Base title="Upcoming races" description="Upcoming marathons and half marathons with CYRUNS Miles: SuperHalfs, Dubai, Prague, Amsterdam, Athens and more. Complete travel packages with guaranteed entry." overlayHeader>
+  <PageHero eyebrow="Race calendar" title="Upcoming <span class='text-flame-500'>races</span>" intro={`${events.length} races on the calendar. Every package includes guaranteed entry and on-ground support.`} image={heroSlides[2].src} />
+  <section class="bg-sand-50 py-16 sm:py-24">
+    <div class="container-page space-y-14">
+      {events.length === 0 && <p class="text-lg">New races are being added. <a href="/contact/" class="font-bold text-flame-500 underline">Tell us where you’d like to run</a>.</p>}
+      {[...groups].map(([month, list]) => (
+        <div>
+          <h2 class="flex items-center gap-4 text-sm font-bold uppercase tracking-[0.2em] text-navy-700">
+            {month}<span class="h-px flex-1 bg-navy-200"></span>
+          </h2>
+          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {list.map((e) => <EventCard event={e} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <CtaBand title="Don’t see your race?" text="We arrange travel for races across India and the world. Tell us where you want to run." />
+</Base>

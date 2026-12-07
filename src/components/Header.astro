@@ -1,0 +1,74 @@
+---
+import { nav, site } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+<header
+  data-header
+  data-overlay={overlay ? '' : undefined}
+  class:list={[
+    'sticky top-0 z-40 transition-colors duration-300',
+    overlay ? 'text-white -mb-20 data-[scrolled]:bg-navy-950/90 data-[scrolled]:backdrop-blur' : 'bg-white/95 text-navy-900 backdrop-blur border-b border-navy-100',
+  ]}
+>
+  <div class="container-page flex h-20 items-center justify-between gap-6">
+    <a href="/" class="flex shrink-0 items-center rounded-lg bg-white px-2 py-1" aria-label={`${site.name} home`}>
+      <img src={site.logo} alt={site.name} width="150" height="44" class="h-10 w-auto" />
+    </a>
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-8 text-sm font-semibold">
+        {nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['relative py-2 transition hover:text-flame-500', path.startsWith(item.href) && 'text-flame-500']}
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+            >{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="/contact/" class="btn-primary hidden !py-2.5 sm:inline-flex">Plan my race</a>
+      <button type="button" data-menu-open class="rounded-full p-2 md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <Icon name="menu" class="size-6" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" data-menu hidden class="fixed inset-0 z-50 bg-navy-950 text-white md:hidden">
+    <div class="container-page flex h-20 items-center justify-between">
+      <span class="text-lg font-extrabold italic uppercase">Menu</span>
+      <button type="button" data-menu-close class="rounded-full p-2" aria-label="Close menu"><Icon name="close" class="size-6" /></button>
+    </div>
+    <ul class="container-page mt-6 space-y-2 text-3xl font-extrabold uppercase italic">
+      <li><a href="/" class="block py-2">Home</a></li>
+      {nav.map((item) => <li><a href={item.href} class="block py-2 hover:text-flame-400">{item.label}</a></li>)}
+    </ul>
+    <div class="container-page mt-10 space-y-3 text-navy-100">
+      <a href={`mailto:${site.email}`} class="flex items-center gap-3"><Icon name="mail" />{site.email}</a>
+      <a href={site.phoneHref} class="flex items-center gap-3"><Icon name="phone" />{site.phone}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+  const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    (open ? closeBtn : openBtn).focus();
+  };
+  openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setOpen(false); });
+</script>

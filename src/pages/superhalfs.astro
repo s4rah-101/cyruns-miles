@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { getUpcomingEvents, isSuperHalf, displayName, formatDate, cityOf } from '../lib/events';
+import { superhalfs } from '../data/site';
+
+const races = (await getUpcomingEvents()).filter(isSuperHalf);
+---
+<Base title="SuperHalfs" description="Run all six SuperHalfs half marathons (Lisbon, Prague, Berlin, Copenhagen, Cardiff, Valencia) with CYRUNS Miles and earn the SuperMedal." overlayHeader>
+  <PageHero eyebrow="The SuperHalfs series" title="Six cities.<br/><span class='text-flame-500'>One SuperMedal.</span>" intro={superhalfs.intro} image={superhalfs.image}>
+    <dl class="mt-10 flex flex-wrap gap-10">
+      {superhalfs.stats.map((s) => (
+        <div class="flex flex-col-reverse"><dt class="text-sm text-navy-200">{s.label}</dt><dd class="h-display text-5xl text-flame-400">{s.value}</dd></div>
+      ))}
+    </dl>
+  </PageHero>
+
+  <section class="py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Your road to the SuperMedal" title="The <span class='text-flame-500'>2027 calendar</span>" intro={superhalfs.credentials} />
+      <ol class="relative mt-14 space-y-6 border-l-2 border-dashed border-navy-200 pl-8 sm:pl-12">
+        {races.map((r, i) => (
+          <li class="relative">
+            <span class="absolute -left-[3.05rem] top-6 flex size-10 items-center justify-center rounded-full bg-flame-500 font-extrabold text-white ring-4 ring-white sm:-left-[4.05rem]">{i + 1}</span>
+            <a href={`/events/${r.slug}/`} class="group grid items-center gap-6 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy-100 transition hover:shadow-lg sm:grid-cols-[220px_1fr_auto]">
+              {r.poster && <img src={r.poster} alt="" loading="lazy" class="aspect-[7/5] size-full object-cover sm:aspect-auto sm:h-full" />}
+              <div class="px-6 sm:px-0 sm:py-6">
+                <p class="text-sm font-bold uppercase tracking-wider text-flame-500">{formatDate(r.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <h3 class="mt-1 text-2xl font-extrabold uppercase italic text-navy-900">{cityOf(r)}</h3>
+                <p class="text-navy-900/70">{displayName(r)}</p>
+              </div>
+              <span class="flex items-center gap-1 px-6 pb-6 font-bold text-flame-500 sm:pb-0">Details <Icon name="arrow" class="size-4 transition group-hover:translate-x-1" /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-navy-900 py-16 text-white sm:py-24">
+    <div class="container-page grid gap-10 md:grid-cols-3">
+      {[
+        { icon: 'medal', t: 'World-class courses', d: 'World Athletics label races and championship courses, many with world-record history.' },
+        { icon: 'route', t: 'Run at your pace', d: 'It’s not about podiums. It’s about the joy of running and exploring new cities.' },
+        { icon: 'check', t: 'One team, six trips', d: 'We plan every leg of your series, so each trip feels as easy as the first.' },
+      ].map((f) => (
+        <div>
+          <Icon name={f.icon} class="size-10 text-flame-400" />
+          <h3 class="mt-4 text-xl font-extrabold uppercase italic">{f.t}</h3>
+          <p class="mt-2 text-navy-100">{f.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+  <CtaBand title="Start your SuperHalfs journey" text="Run one, or plan all six. We’ll build a package around your calendar." />
+</Base>

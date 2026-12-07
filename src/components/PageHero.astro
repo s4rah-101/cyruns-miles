@@ -1,0 +1,14 @@
+---
+interface Props { eyebrow?: string; title: string; intro?: string; image?: string }
+const { eyebrow, title, intro, image } = Astro.props;
+---
+<section class="relative overflow-hidden bg-navy-950 pb-16 pt-36 text-white sm:pb-20 sm:pt-40">
+  {image && <img src={image} alt="" class="absolute inset-0 size-full object-cover opacity-35" />}
+  <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/30"></div>
+  <div class="container-page relative">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="h-display mt-3 max-w-4xl text-5xl sm:text-7xl" set:html={title} />
+    {intro && <p class="mt-6 max-w-2xl text-lg text-navy-100">{intro}</p>}
+    <slot />
+  </div>
+</section>

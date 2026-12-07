@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { gallery, heroSlides } from '../data/site';
+const cities = ['All', ...new Set(gallery.map((g) => g.city))];
+---
+<Base title="Gallery" description="Photos from CYRUNS Miles race trips: Prague, Berlin, Cardiff, Valencia, Lisbon and more." overlayHeader>
+  <PageHero eyebrow="Gallery" title="Miles <span class='text-flame-500'>we’ve run</span>" intro="Moments from the start lines, finish lines and everything in between." image={heroSlides[0].src} />
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      <div role="group" aria-label="Filter by city" class="flex flex-wrap gap-2">
+        {cities.map((c, i) => (
+          <button type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}
+            class="rounded-full border border-navy-200 px-5 py-2 text-sm font-semibold text-navy-900 transition hover:border-navy-700 aria-pressed:border-navy-700 aria-pressed:bg-navy-700 aria-pressed:text-white">{c}</button>
+        ))}
+      </div>
+      <ul class="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3">
+        {gallery.map((g) => (
+          <li data-city={g.city} class="mb-4 break-inside-avoid">
+            <a href={g.src} target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl">
+              <img src={g.src} alt={g.alt} loading="lazy" decoding="async" class="w-full transition duration-500 hover:scale-105" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-city]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const city = b.dataset.filter!;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach((it) => (it.hidden = city !== 'All' && it.dataset.city !== city));
+  }));
+</script>

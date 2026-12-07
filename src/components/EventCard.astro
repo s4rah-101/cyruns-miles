@@ -1,0 +1,31 @@
+---
+import type { MilesEvent } from '../lib/events';
+import { displayName, formatDate, isSuperHalf } from '../lib/events';
+import Icon from './Icon.astro';
+interface Props { event: MilesEvent }
+const { event } = Astro.props;
+const d = new Date(event.date + 'T00:00:00Z');
+const day = d.getUTCDate();
+const month = d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+---
+<article class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy-100 transition hover:-translate-y-1 hover:shadow-xl">
+  <div class="relative aspect-[7/5] overflow-hidden bg-navy-100">
+    {event.poster && (
+      <img src={event.poster} alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 group-hover:scale-105" />
+    )}
+    <div class="absolute left-4 top-4 flex flex-col items-center rounded-xl bg-white px-3 py-2 text-center leading-none shadow">
+      <span class="text-2xl font-extrabold text-navy-900">{day}</span>
+      <span class="mt-1 text-[11px] font-bold uppercase tracking-wider text-flame-500">{month}</span>
+    </div>
+    {isSuperHalf(event) && <span class="absolute right-4 top-4 rounded-full bg-navy-900/85 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">SuperHalfs</span>}
+    {event.status === 'Closed' && <span class="absolute bottom-4 right-4 rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold uppercase text-white">Sold out</span>}
+  </div>
+  <div class="flex flex-1 flex-col p-5">
+    <h3 class="text-lg font-bold leading-snug text-navy-900">
+      <a href={`/events/${event.slug}/`} class="after:absolute after:inset-0">{displayName(event)}</a>
+    </h3>
+    <p class="mt-2 flex items-center gap-1.5 text-sm text-navy-900/60"><Icon name="pin" class="size-4" />{event.location}</p>
+    <p class="mt-1 flex items-center gap-1.5 text-sm text-navy-900/60"><Icon name="calendar" class="size-4" />{formatDate(event.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    <span class="mt-auto flex items-center gap-1 pt-4 text-sm font-bold text-flame-500">View package <Icon name="arrow" class="size-4 transition group-hover:translate-x-1" /></span>
+  </div>
+</article>

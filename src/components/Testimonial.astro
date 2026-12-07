@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+interface Props { t: { name: string; place: string; photo: string; race: string; quote: string } }
+const { t } = Astro.props;
+---
+<figure class="flex h-full flex-col rounded-2xl bg-white p-7 shadow-sm ring-1 ring-navy-100">
+  <Icon name="quote" class="size-8 text-flame-500" />
+  <blockquote class="mt-4 flex-1 leading-relaxed text-navy-900/80">{t.quote}</blockquote>
+  <figcaption class="mt-6 flex items-center gap-3 border-t border-navy-100 pt-5">
+    <img src={t.photo} alt="" width="48" height="48" loading="lazy" class="size-12 rounded-full object-cover" />
+    <div>
+      <div class="font-bold text-navy-900">{t.name}</div>
+      <div class="text-sm text-navy-900/60">{t.race} · {t.place}</div>
+    </div>
+  </figcaption>
+</figure>

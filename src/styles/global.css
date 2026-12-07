@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-navy-50: #eef4fb;
+  --color-navy-100: #d6e4f3;
+  --color-navy-200: #a9c6e6;
+  --color-navy-500: #1f5c99;
+  --color-navy-700: #013d77;
+  --color-navy-800: #012e5c;
+  --color-navy-900: #00194c;
+  --color-navy-950: #000f2e;
+  --color-flame-400: #ff9a2e;
+  --color-flame-500: #e97c00;
+  --color-flame-600: #c96a00;
+  --color-sand-50: #fbf8f3;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-navy-950 antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-flame-500; }
+}
+
+@utility container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-flame-500; }
+@utility h-display { @apply font-extrabold uppercase italic tracking-tight leading-[0.95]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition; }
+@utility btn-primary { @apply btn bg-flame-500 text-white hover:bg-flame-600 shadow-lg shadow-flame-500/25; }
+@utility btn-ghost { @apply btn border border-current hover:bg-white/10; }
+@utility btn-navy { @apply btn bg-navy-700 text-white hover:bg-navy-800; }
+
+.prose-miles p { @apply mb-4 leading-relaxed text-navy-900/80; }
