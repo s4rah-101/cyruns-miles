@@ -37,6 +37,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,700..800&display=swap" rel="stylesheet" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {Astro.url.pathname === '/' && (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'TravelAgency',
+        name: site.name,
+        url: Astro.site?.href,
+        logo: site.logo,
+        email: site.email,
+        telephone: site.phone,
+        description: site.description,
+        sameAs: site.socials.map((s) => s.href),
+        memberOf: { '@type': 'Organization', name: 'Adventure Tourism Association of India' },
+      })} />
+    )}
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">

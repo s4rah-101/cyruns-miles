@@ -1,0 +1,31 @@
+---
+interface Props { date: string; dark?: boolean }
+const { date, dark = false } = Astro.props;
+---
+<div data-countdown={date} class:list={['inline-flex gap-2 sm:gap-3', dark ? 'text-white' : 'text-navy-900']} aria-label="Time until race day">
+  {['Days', 'Hours', 'Mins', 'Secs'].map((u) => (
+    <div class:list={['min-w-16 rounded-xl px-3 py-2 text-center', dark ? 'bg-white/10 ring-1 ring-white/20 backdrop-blur' : 'bg-navy-50']}>
+      <div data-unit={u} class="text-2xl font-extrabold tabular-nums sm:text-3xl">–</div>
+      <div class="text-[10px] font-bold uppercase tracking-widest opacity-70">{u}</div>
+    </div>
+  ))}
+</div>
+<script>
+  // Counts down to 7:00 local race morning (approximate; exact start times vary).
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+    const target = new Date(el.dataset.countdown + 'T07:00:00').getTime();
+    const cells = Object.fromEntries([...el.querySelectorAll<HTMLElement>('[data-unit]')].map((c) => [c.dataset.unit!, c]));
+    const tick = () => {
+      let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      const d = Math.floor(s / 86400); s %= 86400;
+      const h = Math.floor(s / 3600); s %= 3600;
+      const m = Math.floor(s / 60); s %= 60;
+      cells.Days.textContent = String(d);
+      cells.Hours.textContent = String(h).padStart(2, '0');
+      cells.Mins.textContent = String(m).padStart(2, '0');
+      cells.Secs.textContent = String(s).padStart(2, '0');
+    };
+    tick();
+    setInterval(tick, 1000);
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import Testimonial from './Testimonial.astro';
+import Icon from './Icon.astro';
+import { testimonials } from '../data/site';
+---
+<div data-carousel class="relative">
+  <ul data-track class="-mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8">
+    {testimonials.map((t) => (
+      <li class="w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"><Testimonial t={t} /></li>
+    ))}
+  </ul>
+  <div class="mt-6 flex gap-2">
+    <button type="button" data-prev aria-label="Previous testimonials" class="rotate-180 rounded-full border border-navy-200 p-3 text-navy-900 hover:bg-white"><Icon name="arrow" /></button>
+    <button type="button" data-next aria-label="Next testimonials" class="rounded-full border border-navy-200 p-3 text-navy-900 hover:bg-white"><Icon name="arrow" /></button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((c) => {
+    const track = c.querySelector<HTMLElement>('[data-track]')!;
+    const step = () => (track.firstElementChild as HTMLElement).offsetWidth + 24;
+    c.querySelector('[data-prev]')!.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    c.querySelector('[data-next]')!.addEventListener('click', () => track.scrollBy({ left: step() }));
+  });
+</script>

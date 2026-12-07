@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import EventCard from '../../components/EventCard.astro';
 import Icon from '../../components/Icon.astro';
-import { getUpcomingEvents, displayName, formatDate, splitFacts, isSuperHalf, cityOf, type MilesEvent } from '../../lib/events';
+import Countdown from '../../components/Countdown.astro';
+import { getUpcomingEvents, displayName, formatDate, splitFacts, isSuperHalf, type MilesEvent } from '../../lib/events';
 import { site, commitments } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -25,19 +26,35 @@ const raceFacts = [
 const enquiry = `Hi CYRUNS Miles, I'm interested in the ${name} (${formatDate(event.date)}). Please share package details.`;
 const others = all.filter((e) => e.slug !== event.slug).slice(0, 4);
 const description = intro[0] ?? `${name} travel package with CYRUNS Miles.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsEvent',
+  name,
+  startDate: event.date,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: event.location, address: event.location },
+  image: [event.banner, event.poster].filter(Boolean),
+  description,
+  sport: 'Running',
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  organizer: { '@type': 'Organization', name: site.name, url: Astro.site?.href },
+};
 ---
 <Base title={name} description={description} image={event.banner ?? event.poster ?? undefined} overlayHeader>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <section class="relative overflow-hidden bg-navy-950 pb-14 pt-36 text-white sm:pt-44">
     {event.banner && <img src={event.banner} alt="" class="absolute inset-0 size-full object-cover opacity-45" fetchpriority="high" />}
     <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/20"></div>
     <div class="container-page relative">
-      <nav aria-label="Breadcrumb" class="text-sm text-navy-200"><a href="/events/" class="hover:text-white">Races</a> / <span>{cityOf(event)}</span></nav>
+      <nav aria-label="Breadcrumb" class="text-sm text-navy-200"><a href="/events/" class="hover:text-white">Races</a> / <span>{name}</span></nav>
       {isSuperHalf(event) && <p class="eyebrow mt-6">SuperHalfs series</p>}
       <h1 class="h-display mt-3 max-w-4xl text-5xl sm:text-7xl">{name}</h1>
       <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-navy-100">
         <span class="flex items-center gap-2"><Icon name="calendar" />{formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
         <span class="flex items-center gap-2"><Icon name="pin" />{event.location}</span>
       </div>
+      <div class="mt-8"><Countdown date={event.date} dark /></div>
     </div>
   </section>
 
@@ -57,7 +74,7 @@ const description = intro[0] ?? `${name} travel package with CYRUNS Miles.`;
         </ul>
       </article>
 
-      <aside class="lg:sticky lg:top-28 lg:self-start">
+      <aside class="order-first lg:order-none lg:sticky lg:top-28 lg:self-start">
         <div class="rounded-3xl bg-white p-7 shadow-xl ring-1 ring-navy-100">
           <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-flame-500">Race details</h2>
           <dl class="mt-5 space-y-4">
@@ -79,7 +96,7 @@ const description = intro[0] ?? `${name} travel package with CYRUNS Miles.`;
             <a href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(enquiry)}`} target="_blank" rel="noopener" class="btn border border-navy-200 text-navy-900 hover:bg-navy-50">WhatsApp us</a>
           </div>
         </div>
-        {event.poster && <img src={event.poster} alt={`${name} poster`} loading="lazy" class="mt-6 w-full rounded-3xl" />}
+        {event.poster && <img src={event.poster} alt={`${name} poster`} loading="lazy" class="mt-6 hidden w-full rounded-3xl lg:block" />}
       </aside>
     </div>
   </section>

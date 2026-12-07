@@ -1,0 +1,43 @@
+---
+// Accessible lightbox for any <a data-lightbox href="full.jpg"><img alt="…"></a> on the page.
+import Icon from './Icon.astro';
+---
+<dialog data-lightbox-dialog class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-navy-950/95">
+  <figure class="relative flex h-[100dvh] w-screen items-center justify-center p-4 sm:p-12">
+    <img data-lb-img alt="" class="max-h-full max-w-full rounded-xl object-contain shadow-2xl" />
+    <figcaption data-lb-caption class="absolute bottom-4 left-0 right-0 text-center text-sm text-white/80"></figcaption>
+    <button data-lb-close type="button" aria-label="Close" class="absolute right-4 top-4 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"><Icon name="close" /></button>
+    <button data-lb-prev type="button" aria-label="Previous photo" class="absolute left-2 top-1/2 -translate-y-1/2 rotate-180 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:left-6"><Icon name="arrow" /></button>
+    <button data-lb-next type="button" aria-label="Next photo" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white hover:bg-white/20 sm:right-6"><Icon name="arrow" /></button>
+  </figure>
+</dialog>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]')!;
+  const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+  const cap = dlg.querySelector<HTMLElement>('[data-lb-caption]')!;
+  let i = 0;
+  const visible = () => [...document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]')].filter((a) => a.offsetParent !== null);
+  const show = (n: number) => {
+    const list = visible();
+    i = (n + list.length) % list.length;
+    const a = list[i];
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt ?? '';
+    cap.textContent = `${img.alt}  ·  ${i + 1} / ${list.length}`;
+  };
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!a) return;
+    e.preventDefault();
+    show(visible().indexOf(a));
+    dlg.showModal();
+  });
+  dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(i - 1));
+  dlg.querySelector('[data-lb-next]')!.addEventListener('click', () => show(i + 1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === dlg.firstElementChild) dlg.close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+</script>

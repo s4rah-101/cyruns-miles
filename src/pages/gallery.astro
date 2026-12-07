@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { gallery, heroSlides } from '../data/site';
 const cities = ['All', ...new Set(gallery.map((g) => g.city))];
 ---
@@ -18,7 +19,7 @@ const cities = ['All', ...new Set(gallery.map((g) => g.city))];
       <ul class="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3">
         {gallery.map((g) => (
           <li data-city={g.city} class="mb-4 break-inside-avoid">
-            <a href={g.src} target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl">
+            <a href={g.src} data-lightbox class="block overflow-hidden rounded-2xl bg-navy-100">
               <img src={g.src} alt={g.alt} loading="lazy" decoding="async" class="w-full transition duration-500 hover:scale-105" />
             </a>
           </li>
@@ -26,6 +27,7 @@ const cities = ['All', ...new Set(gallery.map((g) => g.city))];
       </ul>
     </div>
   </section>
+  <Lightbox />
   <CtaBand />
 </Base>
 <script>
