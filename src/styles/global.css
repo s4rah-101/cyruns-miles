@@ -2,32 +2,76 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --color-navy-50: #eef4fb;
   --color-navy-100: #d6e4f3;
   --color-navy-200: #a9c6e6;
+  --color-navy-300: #7aa5d4;
   --color-navy-500: #1f5c99;
   --color-navy-700: #013d77;
   --color-navy-800: #012e5c;
   --color-navy-900: #00194c;
   --color-navy-950: #000f2e;
+  --color-flame-300: #ffbd73;
   --color-flame-400: #ff9a2e;
   --color-flame-500: #e97c00;
   --color-flame-600: #c96a00;
   --color-sand-50: #fbf8f3;
+  --color-sand-100: #f4eee4;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
+  html.lenis, html.lenis body { height: auto; }
+  html.lenis { scroll-behavior: auto; }
+  .lenis.lenis-stopped { overflow: hidden; }
   body { @apply bg-white text-navy-950 antialiased; }
+  ::selection { @apply bg-flame-500 text-white; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-flame-500; }
 }
 
 @utility container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
-@utility eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-flame-500; }
-@utility h-display { @apply font-extrabold uppercase italic tracking-tight leading-[0.95]; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition; }
-@utility btn-primary { @apply btn bg-flame-500 text-white hover:bg-flame-600 shadow-lg shadow-flame-500/25; }
-@utility btn-ghost { @apply btn border border-current hover:bg-white/10; }
-@utility btn-navy { @apply btn bg-navy-700 text-white hover:bg-navy-800; }
+@utility eyebrow { @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.25em] text-flame-500 before:h-px before:w-8 before:bg-current; }
+@utility h-display { @apply font-display font-normal uppercase tracking-[0.01em] leading-[0.92]; }
+@utility btn { @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-bold transition-[background-color,color,box-shadow,border-color] duration-300; }
+@utility btn-primary { @apply btn bg-flame-500 text-white shadow-lg shadow-flame-500/30 hover:bg-flame-600 hover:shadow-xl hover:shadow-flame-500/40; }
+@utility btn-ghost { @apply btn border border-current/40 backdrop-blur-sm hover:border-current hover:bg-white/10; }
+@utility btn-navy { @apply btn bg-navy-900 text-white hover:bg-navy-700; }
+@utility btn-light { @apply btn bg-white text-navy-900 hover:bg-navy-50; }
 
 .prose-miles p { @apply mb-4 leading-relaxed text-navy-900/80; }
+
+/* ---------- Motion ---------- */
+/* Elements animated by src/scripts/motion.ts start hidden only when JS runs, so the site still works without it. */
+html.js:not(.motion-off) [data-reveal],
+html.js:not(.motion-off) [data-hero] { visibility: hidden; }
+
+/* Page transition curtain (only used when JS is on) */
+.page-curtain { display: none; }
+html.js:not(.motion-off) .page-curtain { display: flex; }
+
+/* Infinite marquee */
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+
+/* Hero slideshow: first slide visible before JS */
+[data-slide]:not(:first-child) { opacity: 0; }
+
+/* Lines/words masked by SplitText keep descenders */
+.split-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* Grain overlay for dark sections */
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}

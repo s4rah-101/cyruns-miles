@@ -2,13 +2,18 @@
 interface Props { eyebrow?: string; title: string; intro?: string; image?: string }
 const { eyebrow, title, intro, image } = Astro.props;
 ---
-<section class="relative overflow-hidden bg-navy-950 pb-16 pt-36 text-white sm:pb-20 sm:pt-40">
-  {image && <img src={image} alt="" class="absolute inset-0 size-full object-cover opacity-35" />}
-  <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/30"></div>
-  <div class="container-page relative">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class="h-display mt-3 max-w-4xl text-5xl sm:text-7xl" set:html={title} />
-    {intro && <p class="mt-6 max-w-2xl text-lg text-navy-100">{intro}</p>}
-    <slot />
+<section class="grain relative overflow-hidden bg-navy-950 pb-16 pt-40 text-white sm:pb-24 sm:pt-48">
+  {image && (
+    <div class="absolute inset-0 overflow-hidden opacity-40">
+      <img src={image} alt="" data-hero="0" data-hero-type="image" data-parallax="0.2" class="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover" />
+    </div>
+  )}
+  <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/20"></div>
+  <div class="absolute -right-40 -top-40 size-[32rem] rounded-full bg-flame-500/20 blur-3xl"></div>
+  <div class="container-page relative" data-hero-scroll>
+    {eyebrow && <p class="eyebrow" data-hero="1">{eyebrow}</p>}
+    <h1 class="h-display mt-5 max-w-5xl text-6xl sm:text-8xl lg:text-9xl" data-hero="2" data-hero-type="split" set:html={title} />
+    {intro && <p class="mt-7 max-w-2xl text-lg text-navy-100 sm:text-xl" data-hero="3">{intro}</p>}
+    <div data-hero="4"><slot /></div>
   </div>
 </section>

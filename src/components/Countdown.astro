@@ -4,8 +4,8 @@ const { date, dark = false } = Astro.props;
 ---
 <div data-countdown={date} class:list={['inline-flex gap-2 sm:gap-3', dark ? 'text-white' : 'text-navy-900']} aria-label="Time until race day">
   {['Days', 'Hours', 'Mins', 'Secs'].map((u) => (
-    <div class:list={['min-w-16 rounded-xl px-3 py-2 text-center', dark ? 'bg-white/10 ring-1 ring-white/20 backdrop-blur' : 'bg-navy-50']}>
-      <div data-unit={u} class="text-2xl font-extrabold tabular-nums sm:text-3xl">–</div>
+    <div class:list={['min-w-[4.5rem] rounded-2xl px-3 py-2.5 text-center', dark ? 'bg-white/10 ring-1 ring-white/20 backdrop-blur' : 'bg-navy-50']}>
+      <div data-unit={u} class="font-display text-3xl tabular-nums sm:text-4xl">–</div>
       <div class="text-[10px] font-bold uppercase tracking-widest opacity-70">{u}</div>
     </div>
   ))}

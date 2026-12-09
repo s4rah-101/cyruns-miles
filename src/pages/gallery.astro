@@ -10,17 +10,18 @@ const cities = ['All', ...new Set(gallery.map((g) => g.city))];
   <PageHero eyebrow="Gallery" title="Miles <span class='text-flame-500'>we’ve run</span>" intro="Moments from the start lines, finish lines and everything in between." image={heroSlides[0].src} />
   <section class="py-14 sm:py-20">
     <div class="container-page">
-      <div role="group" aria-label="Filter by city" class="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter by city" class="flex flex-wrap gap-2" data-reveal="stagger">
         {cities.map((c, i) => (
           <button type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}
             class="rounded-full border border-navy-200 px-5 py-2 text-sm font-semibold text-navy-900 transition hover:border-navy-700 aria-pressed:border-navy-700 aria-pressed:bg-navy-700 aria-pressed:text-white">{c}</button>
         ))}
       </div>
-      <ul class="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3">
+      <ul data-gallery class="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
         {gallery.map((g) => (
-          <li data-city={g.city} class="mb-4 break-inside-avoid">
-            <a href={g.src} data-lightbox class="block overflow-hidden rounded-2xl bg-navy-100">
-              <img src={g.src} alt={g.alt} loading="lazy" decoding="async" class="w-full transition duration-500 hover:scale-105" />
+          <li data-city={g.city} data-reveal class="mb-4 break-inside-avoid">
+            <a href={g.src} data-lightbox class="group relative block overflow-hidden rounded-[1.5rem] bg-navy-100">
+              <img src={g.src} alt={g.alt} loading="lazy" decoding="async" class="w-full transition duration-[1.2s] ease-out-expo group-hover:scale-110" />
+              <span class="absolute inset-0 flex items-end bg-gradient-to-t from-navy-950/70 to-transparent p-5 text-sm font-semibold text-white opacity-0 transition duration-500 group-hover:opacity-100">{g.alt}</span>
             </a>
           </li>
         ))}
@@ -31,11 +32,19 @@ const cities = ['All', ...new Set(gallery.map((g) => g.city))];
   <CtaBand />
 </Base>
 <script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const items = document.querySelectorAll<HTMLElement>('[data-city]');
   buttons.forEach((b) => b.addEventListener('click', () => {
     const city = b.dataset.filter!;
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     items.forEach((it) => (it.hidden = city !== 'All' && it.dataset.city !== city));
+    // Re-animate the photos that are now showing
+    const shown = [...items].filter((it) => !it.hidden);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.fromTo(shown, { autoAlpha: 0, y: 30, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.05, ease: 'expo.out' });
+    }
+    ScrollTrigger.refresh();
   }));
 </script>

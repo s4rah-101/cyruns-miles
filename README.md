@@ -33,3 +33,7 @@ Copy `.env.example` to `.env`:
 
 - Move images from `miles.cyruns.com/assets/img` into `public/` (currently hot-linked, see `ASSETS` in `src/data/site.ts`).
 - Confirm the WhatsApp number and the draft FAQ answers in `src/data/site.ts`.
+
+## Animations
+
+Motion is built with [GSAP](https://gsap.com) (ScrollTrigger, SplitText) and [Lenis](https://lenis.darkroom.engineering) smooth scrolling, all set up in `src/scripts/motion.ts`. Pages opt in with data attributes, for example `data-reveal`, `data-reveal="split"`, `data-count`, `data-parallax="0.2"` and `data-magnetic`; the top of `motion.ts` lists them all. Everything is skipped for visitors who turn on "reduce motion", and the site still works with JavaScript off.

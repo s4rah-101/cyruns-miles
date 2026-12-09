@@ -3,37 +3,42 @@ import { nav, site } from '../data/site';
 import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
-<footer class="bg-navy-950 text-navy-100">
-  <div class="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
-    <div>
-      <a href="/" class="inline-block rounded-lg bg-white px-3 py-2"><img src={site.logo} alt={site.name} width="150" height="44" class="h-10 w-auto" loading="lazy" /></a>
-      <p class="mt-5 max-w-sm text-sm leading-relaxed text-navy-200">{site.description}</p>
-      <a href={site.atoaiCertificate} class="mt-5 inline-block text-xs font-semibold uppercase tracking-wider text-flame-400 hover:underline" target="_blank" rel="noopener">
-        Proud member of the Adventure Tourism Association of India (ATOAI)
+<footer class="grain relative overflow-hidden bg-navy-950 text-navy-100">
+  <div class="container-page relative grid gap-12 pb-12 pt-20 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div data-reveal>
+      <a href="/" class="inline-block rounded-full bg-white px-4 py-2"><img src={site.logo} alt={site.name} width="150" height="44" class="h-9 w-auto" loading="lazy" /></a>
+      <p class="mt-6 max-w-sm text-sm leading-relaxed text-navy-200">{site.description}</p>
+      <a href={site.atoaiCertificate} class="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-flame-300 transition hover:border-flame-400" target="_blank" rel="noopener">
+        <Icon name="medal" class="size-4" /> Proud member of ATOAI
       </a>
     </div>
-    <div>
-      <h2 class="text-sm font-bold uppercase tracking-widest text-white">Explore</h2>
-      <ul class="mt-4 space-y-2 text-sm">
-        {nav.map((n) => <li><a href={n.href} class="hover:text-flame-400">{n.label}</a></li>)}
-        <li><a href={site.parentSite} class="hover:text-flame-400" target="_blank" rel="noopener">CYRUNS.com</a></li>
+    <div data-reveal data-reveal-delay="0.1">
+      <h2 class="text-xs font-bold uppercase tracking-[0.25em] text-white">Explore</h2>
+      <ul class="mt-5 space-y-2.5 text-sm">
+        {nav.map((n) => <li><a href={n.href} class="group inline-flex items-center gap-2 hover:text-white"><span class="h-px w-0 bg-flame-500 transition-all duration-300 group-hover:w-4"></span>{n.label}</a></li>)}
+        <li><a href={site.parentSite} class="group inline-flex items-center gap-2 hover:text-white" target="_blank" rel="noopener"><span class="h-px w-0 bg-flame-500 transition-all duration-300 group-hover:w-4"></span>CYRUNS.com</a></li>
       </ul>
     </div>
-    <div>
-      <h2 class="text-sm font-bold uppercase tracking-widest text-white">Get in touch</h2>
-      <ul class="mt-4 space-y-3 text-sm">
+    <div data-reveal data-reveal-delay="0.2">
+      <h2 class="text-xs font-bold uppercase tracking-[0.25em] text-white">Get in touch</h2>
+      <ul class="mt-5 space-y-3 text-sm">
         <li><a href={`mailto:${site.email}`} class="flex items-center gap-2 hover:text-flame-400"><Icon name="mail" class="size-4" />{site.email}</a></li>
         <li><a href={site.phoneHref} class="flex items-center gap-2 hover:text-flame-400"><Icon name="phone" class="size-4" />{site.phone}</a></li>
       </ul>
-      <ul class="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-        {site.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="hover:text-flame-400">{s.label}</a></li>)}
+      <ul class="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
+        {site.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="block rounded-full border border-white/15 px-3 py-1.5 transition hover:border-flame-400 hover:text-white">{s.label}</a></li>)}
       </ul>
     </div>
   </div>
-  <div class="border-t border-white/10">
-    <div class="container-page flex flex-col gap-2 py-6 text-xs text-navy-200 sm:flex-row sm:justify-between">
+
+  <div class="relative select-none overflow-hidden" aria-hidden="true">
+    <div data-reveal="split" class="h-display whitespace-nowrap px-3 text-center text-[17vw] leading-[0.8] text-white/[0.06]">Run the world</div>
+  </div>
+
+  <div class="relative border-t border-white/10">
+    <div class="container-page flex flex-col gap-3 py-6 text-xs text-navy-200 sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} Cyruns Sports & Wellness. All rights reserved.</p>
-      <p>Run the world. We handle the rest.</p>
+      <a href="#main" class="inline-flex items-center gap-2 font-semibold hover:text-white" data-no-transition>Back to top <Icon name="arrow" class="size-4 -rotate-90" /></a>
     </div>
   </div>
 </footer>

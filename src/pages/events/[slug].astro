@@ -43,30 +43,30 @@ const jsonLd = {
 ---
 <Base title={name} description={description} image={event.banner ?? event.poster ?? undefined} overlayHeader>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
-  <section class="relative overflow-hidden bg-navy-950 pb-14 pt-36 text-white sm:pt-44">
-    {event.banner && <img src={event.banner} alt="" class="absolute inset-0 size-full object-cover opacity-45" fetchpriority="high" />}
+  <section class="grain relative overflow-hidden bg-navy-950 pb-16 pt-40 text-white sm:pb-20 sm:pt-48">
+    {event.banner && <div class="absolute inset-0 overflow-hidden opacity-45"><img src={event.banner} alt="" data-hero="0" data-hero-type="image" data-parallax="0.2" class="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover" fetchpriority="high" /></div>}
     <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/20"></div>
-    <div class="container-page relative">
-      <nav aria-label="Breadcrumb" class="text-sm text-navy-200"><a href="/events/" class="hover:text-white">Races</a> / <span>{name}</span></nav>
-      {isSuperHalf(event) && <p class="eyebrow mt-6">SuperHalfs series</p>}
-      <h1 class="h-display mt-3 max-w-4xl text-5xl sm:text-7xl">{name}</h1>
-      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-navy-100">
+    <div class="container-page relative" data-hero-scroll>
+      <nav aria-label="Breadcrumb" data-hero="1" class="text-sm text-navy-200"><a href="/events/" class="hover:text-white">Races</a> / <span>{name}</span></nav>
+      {isSuperHalf(event) && <p class="eyebrow mt-6" data-hero="1">SuperHalfs series</p>}
+      <h1 class="h-display mt-4 max-w-5xl text-6xl sm:text-8xl" data-hero="2" data-hero-type="split">{name}</h1>
+      <div class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-navy-100" data-hero="3">
         <span class="flex items-center gap-2"><Icon name="calendar" />{formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
         <span class="flex items-center gap-2"><Icon name="pin" />{event.location}</span>
       </div>
-      <div class="mt-8"><Countdown date={event.date} dark /></div>
+      <div class="mt-9" data-hero="4"><Countdown date={event.date} dark /></div>
     </div>
   </section>
 
   <section class="py-16 sm:py-20">
     <div class="container-page grid gap-12 lg:grid-cols-[1fr_380px]">
-      <article class="prose-miles max-w-none text-lg">
+      <article class="prose-miles max-w-none text-lg" data-reveal>
         {intro.map((p, i) => i === 0 ? <p class="!text-xl !font-semibold !text-navy-900">{p}</p> : <p>{p}</p>)}
 
-        <h2 class="mb-5 mt-12 text-2xl font-extrabold uppercase italic text-navy-900">What we take care of</h2>
-        <ul class="grid gap-4 sm:grid-cols-2">
+        <h2 class="mb-6 mt-14 font-display text-4xl uppercase text-navy-900">What we take care <span class="text-flame-500">of</span></h2>
+        <ul class="grid gap-4 sm:grid-cols-2" data-reveal="stagger">
           {commitments.map((c) => (
-            <li class="flex gap-3 rounded-xl bg-navy-50 p-4">
+            <li class="flex gap-3 rounded-2xl bg-navy-50 p-5 transition duration-300 hover:bg-navy-100">
               <Icon name="check" class="mt-0.5 size-5 shrink-0 text-flame-500" />
               <div><div class="font-bold text-navy-900">{c.title}</div><div class="text-sm text-navy-900/70">{c.text}</div></div>
             </li>
@@ -75,7 +75,7 @@ const jsonLd = {
       </article>
 
       <aside class="order-first lg:order-none lg:sticky lg:top-28 lg:self-start">
-        <div class="rounded-3xl bg-white p-7 shadow-xl ring-1 ring-navy-100">
+        <div class="rounded-[1.75rem] bg-white p-7 shadow-2xl shadow-navy-900/10 ring-1 ring-navy-100" data-reveal="right">
           <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-flame-500">Race details</h2>
           <dl class="mt-5 space-y-4">
             {raceFacts.map((f) => (
@@ -96,7 +96,7 @@ const jsonLd = {
             <a href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(enquiry)}`} target="_blank" rel="noopener" class="btn border border-navy-200 text-navy-900 hover:bg-navy-50">WhatsApp us</a>
           </div>
         </div>
-        {event.poster && <img src={event.poster} alt={`${name} poster`} loading="lazy" class="mt-6 hidden w-full rounded-3xl lg:block" />}
+        {event.poster && <img src={event.poster} alt={`${name} poster`} loading="lazy" class="mt-6 hidden w-full rounded-[1.75rem] lg:block" data-reveal />}
       </aside>
     </div>
   </section>
@@ -104,8 +104,8 @@ const jsonLd = {
   {others.length > 0 && (
     <section class="bg-sand-50 py-16 sm:py-20">
       <div class="container-page">
-        <h2 class="h-display text-3xl text-navy-900 sm:text-4xl">More <span class="text-flame-500">races</span></h2>
-        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{others.map((e) => <EventCard event={e} />)}</div>
+        <h2 data-reveal="split" class="h-display text-5xl text-navy-900 sm:text-6xl">More <span class="text-flame-500">races</span></h2>
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">{others.map((e) => <EventCard event={e} />)}</div>
       </div>
     </section>
   )}

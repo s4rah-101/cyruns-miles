@@ -17,14 +17,14 @@ for (const e of events) {
 <Base title="Upcoming races" description="Upcoming marathons and half marathons with CYRUNS Miles: SuperHalfs, Dubai, Prague, Amsterdam, Athens and more. Complete travel packages with guaranteed entry." overlayHeader>
   <PageHero eyebrow="Race calendar" title="Upcoming <span class='text-flame-500'>races</span>" intro={`${events.length} races on the calendar. Every package includes guaranteed entry and on-ground support.`} image={heroSlides[2].src} />
   <section class="bg-sand-50 py-16 sm:py-24">
-    <div class="container-page space-y-14">
+    <div class="container-page space-y-20">
       {events.length === 0 && <p class="text-lg">New races are being added. <a href="/contact/" class="font-bold text-flame-500 underline">Tell us where you’d like to run</a>.</p>}
       {[...groups].map(([month, list]) => (
         <div>
-          <h2 class="flex items-center gap-4 text-sm font-bold uppercase tracking-[0.2em] text-navy-700">
-            {month}<span class="h-px flex-1 bg-navy-200"></span>
+          <h2 data-reveal="left" class="flex items-center gap-4 font-display text-3xl uppercase text-navy-900 sm:text-4xl">
+            {month}<span class="h-px flex-1 bg-navy-200"></span><span class="font-sans text-xs font-bold tracking-[0.2em] text-flame-500">{list.length} {list.length === 1 ? 'race' : 'races'}</span>
           </h2>
-          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
             {list.map((e) => <EventCard event={e} />)}
           </div>
         </div>

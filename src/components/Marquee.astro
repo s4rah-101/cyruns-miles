@@ -1,0 +1,19 @@
+---
+// Infinite scrolling text band. Content is duplicated so the loop is seamless.
+interface Props { items: string[]; class?: string; reverse?: boolean; speed?: number }
+const { items, class: cls = 'bg-navy-950 text-white', reverse = false, speed = 40 } = Astro.props;
+const row = [...items, ...items];
+---
+<div data-marquee={reverse ? 'reverse' : ''} data-speed={speed} class:list={['marquee overflow-hidden py-6 sm:py-8', cls]} aria-hidden="true">
+  <div data-marquee-track class="flex w-max">
+    {[0, 1].map(() => (
+      <ul class="flex shrink-0 items-center">
+        {row.map((t) => (
+          <li class="flex items-center gap-8 pr-8 font-display text-4xl uppercase sm:text-6xl">
+            {t}<span class="inline-block size-3 rotate-45 bg-flame-500 sm:size-4"></span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
