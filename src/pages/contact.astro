@@ -48,6 +48,10 @@ const races = (await getUpcomingEvents()).map(displayName);
   // Pre-select a race passed as ?race=… from an event page
   const preset = new URLSearchParams(location.search).get('race');
   const sel = document.querySelector<HTMLSelectElement>('[data-race-select]');
+  // Pre-fill a question passed from the chat assistant as ?message=…
+  const msg = new URLSearchParams(location.search).get('message');
+  const box = document.querySelector<HTMLTextAreaElement>('#enquiry textarea[name="message"]');
+  if (msg && box) box.value = msg;
   if (preset && sel) {
     const value = `Enquiry: ${preset}`;
     if (![...sel.options].some((o) => o.value === value)) sel.add(new Option(preset, value));

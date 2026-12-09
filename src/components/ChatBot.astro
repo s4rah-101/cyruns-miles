@@ -1,0 +1,77 @@
+---
+// "Ask Miles" chat assistant. It runs entirely in the browser with no AI service:
+// quick-reply buttons and keyword matching help visitors find races and pages,
+// and any other question is sent to the team as an enquiry (see src/scripts/chatbot.ts).
+import Icon from './Icon.astro';
+import { site, packages, superhalfs } from '../data/site';
+import { getUpcomingEvents, displayName, formatDate, cityOf, isSuperHalf } from '../lib/events';
+
+const races = (await getUpcomingEvents()).map((e) => ({
+  name: displayName(e),
+  slug: e.slug,
+  city: cityOf(e),
+  country: e.location.split(',').slice(1).join(',').trim(),
+  date: formatDate(e.date, { day: 'numeric', month: 'short', year: 'numeric' }),
+  superhalf: isSuperHalf(e),
+  closed: e.status === 'Closed',
+}));
+const data = {
+  races,
+  packages: packages.map((p) => ({ name: p.name, includes: p.includes })),
+  superhalfCities: superhalfs.cities,
+  phone: site.phone,
+  phoneHref: site.phoneHref,
+  email: site.email,
+  whatsapp: site.whatsapp,
+  address: site.address,
+  endpoint: import.meta.env.PUBLIC_ENQUIRY_ENDPOINT || '/mail/enquiry.php',
+};
+---
+<div data-chat class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+  <section
+    data-chat-panel
+    hidden
+    aria-label="Chat with CYRUNS Miles"
+    class="mb-3 flex h-[min(38rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-2xl shadow-navy-950/30 ring-1 ring-navy-100"
+  >
+    <header class="grain relative flex items-center gap-3 overflow-hidden bg-navy-950 px-5 py-4 text-white">
+      <span class="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-flame-500 font-display text-lg">M</span>
+      <div class="relative min-w-0 flex-1">
+        <p class="font-display text-xl uppercase leading-none">Ask <span class="text-flame-400">Miles</span></p>
+        <p class="mt-1 flex items-center gap-1.5 text-xs text-navy-200"><span class="size-1.5 rounded-full bg-green-400"></span>Our team replies to every enquiry</p>
+      </div>
+      <button type="button" data-chat-close class="relative flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close chat"><Icon name="close" class="size-4" /></button>
+    </header>
+
+    <ol data-chat-log data-lenis-prevent role="log" aria-live="polite" class="flex-1 space-y-3 overflow-y-auto bg-sand-50 px-4 py-5"></ol>
+
+    <div data-chat-chips class="flex gap-2 overflow-x-auto border-t border-navy-100 bg-white px-4 py-3 [scrollbar-width:none]"></div>
+
+    <form data-chat-form class="flex items-center gap-2 border-t border-navy-100 bg-white p-3">
+      <label class="sr-only" for="chat-input">Type your question</label>
+      <input id="chat-input" data-chat-input autocomplete="off" maxlength="500" placeholder="Ask about a race, package, visa…"
+        class="min-w-0 flex-1 rounded-full border border-navy-200 px-4 py-2.5 text-sm text-navy-900 focus:border-flame-500 focus:outline-none focus:ring-4 focus:ring-flame-500/15" />
+      <button type="submit" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-flame-500 text-white transition hover:bg-flame-600" aria-label="Send"><Icon name="arrow" class="size-4" /></button>
+    </form>
+  </section>
+
+  <button
+    type="button"
+    data-chat-toggle
+    aria-expanded="false"
+    aria-label="Open chat"
+    class="group relative flex h-14 items-center gap-2 rounded-full bg-navy-950 pl-4 pr-5 text-sm font-bold text-white shadow-xl shadow-navy-950/30 ring-1 ring-white/10 transition hover:bg-navy-800"
+  >
+    <span class="absolute -right-0.5 -top-0.5 flex size-3.5" data-chat-badge>
+      <span class="absolute inline-flex size-full animate-ping rounded-full bg-flame-400 opacity-75"></span>
+      <span class="relative inline-flex size-3.5 rounded-full bg-flame-500 ring-2 ring-white"></span>
+    </span>
+    <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>
+    <span class="hidden sm:inline">Ask Miles</span>
+  </button>
+</div>
+
+<script is:inline type="application/json" data-chat-data set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+<script>
+  import '../scripts/chatbot.ts';
+</script>
