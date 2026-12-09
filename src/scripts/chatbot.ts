@@ -151,7 +151,8 @@ function init(root: HTMLElement, d: Data) {
       <input name="email" type="email" required autocomplete="email" placeholder="Email" class="${field}" />
       <input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ()-]{10,16}" title="10 to 12 digits, with country code if outside India" placeholder="Phone / WhatsApp (+91…)" class="${field}" />
       <textarea name="message" required rows="3" class="${field}"></textarea>
-      <button type="submit" class="btn-primary !py-2.5">Send to the team</button>`;
+      <button type="submit" class="btn-primary !py-2.5">Send to the team</button>
+      <p class="text-[11px] leading-snug text-navy-900/50">We’ll email it to our team and open WhatsApp so you can send it to ${d.phone} too.</p>`;
     (f.elements.namedItem('message') as HTMLTextAreaElement).value = question;
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -161,6 +162,12 @@ function init(root: HTMLElement, d: Data) {
         name: String(fd.get('name')), email: String(fd.get('email')), phone: String(fd.get('phone')),
         subject: 'Question from the website chat', message: String(fd.get('message')), action: 'cyruns_enquiry',
       });
+      const text = `Hi CYRUNS Miles, I'm ${body.get('name')}.\n${body.get('message')}\nEmail: ${body.get('email')} | Phone: ${body.get('phone')}`;
+      const waUrl = `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(text)}`;
+      // Open WhatsApp straight away (browsers only allow this directly after a click), with the enquiry typed out,
+      // so it reaches the team's WhatsApp number as well as their inbox.
+      const waWindow = window.open(waUrl, '_blank'); // ("noopener" would make this always return null)
+      if (waWindow) waWindow.opener = null;
       const btn = f.querySelector('button')!;
       btn.disabled = true; btn.textContent = 'Sending…';
       let ok = false;
@@ -173,12 +180,12 @@ function init(root: HTMLElement, d: Data) {
           className: 'w-full rounded-2xl bg-green-50 p-4 text-sm font-semibold text-green-800',
           textContent: `Sent! Thanks ${body.get('name')}, our team will get back to you soon on ${body.get('email')} or ${body.get('phone')}.`,
         }));
-        say('Is there anything else I can help you find?');
+        say(`To make sure it reaches us on WhatsApp too, press send in the WhatsApp chat${waWindow ? ' that just opened' : ''}. Anything else I can help you find?`,
+          [{ label: waWindow ? 'Open WhatsApp again' : 'Send on WhatsApp', href: waUrl, external: true }]);
       } else {
         btn.disabled = false; btn.textContent = 'Send to the team';
-        const text = `Hi CYRUNS Miles, I'm ${body.get('name')}.\n${body.get('message')}\nEmail: ${body.get('email')} | Phone: ${body.get('phone')}`;
         say('Sorry, I couldn’t send that just now. Please send it to us on WhatsApp or by email instead. I’ve written it out for you.', [
-          { label: 'Send on WhatsApp', href: `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(text)}`, external: true },
+          { label: 'Send on WhatsApp', href: waUrl, external: true },
           { label: 'Send by email', href: `mailto:${d.email}?subject=${encodeURIComponent('Question from the website')}&body=${encodeURIComponent(text)}` },
         ]);
       }
