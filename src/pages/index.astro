@@ -158,7 +158,8 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
             <div class="flex flex-col-reverse border-l border-white/15 pl-4"><dd class="h-display text-6xl text-flame-400" data-count>{s.value}</dd><dt class="mt-1 text-sm text-navy-200">{s.label}</dt></div>
           ))}
         </dl>
-        <ol class="mt-12 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
+        <p class="mt-10 max-w-md font-semibold text-white" data-reveal>Embark on a journey through six stunning half marathons in Lisbon, Prague, Berlin, Copenhagen, Cardiff and Valencia.</p>
+        <ol class="mt-6 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
           {superhalfs.cities.map((c, i) => (
             <li class="group flex items-baseline gap-3 border-b border-white/10 py-3">
               <span class="text-xs font-bold text-flame-400">0{i + 1}</span>

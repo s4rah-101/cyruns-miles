@@ -133,7 +133,11 @@ function initReveals() {
     switch (type) {
       case 'stagger': {
         gsap.set(el, { autoAlpha: 1 });
-        gsap.from(el.children, { autoAlpha: 0, y: 50, stagger: 0.09, delay, scrollTrigger: st });
+        // Explicit end values (not gsap.from): children with CSS transitions would otherwise be read mid-transition and stay hidden.
+        gsap.fromTo(el.children, { autoAlpha: 0, y: 50 }, {
+          autoAlpha: 1, y: 0, stagger: 0.09, delay, scrollTrigger: st,
+          onComplete: () => { gsap.set(el.children, { clearProps: 'transform,translate,opacity,visibility' }); },
+        });
         break;
       }
       case 'split': {

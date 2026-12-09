@@ -1,0 +1,115 @@
+---
+// Enquiry form that emails the CYRUNS team through the previous site's mailer (see src/scripts/enquiry.ts).
+//   variant="general"  contact page form  -> /mail/enquiry.php
+//   variant="event"    race enquiry form  -> /mail/event_enquiry.php (fields match the old "Journey Exploration Form")
+import Icon from './Icon.astro';
+import { site, packages } from '../data/site';
+
+interface Props {
+  variant?: 'general' | 'event';
+  /** Pre-filled race name (event form) */
+  race?: string;
+  /** Race names for the picker (general form) */
+  races?: string[];
+  title?: string;
+  id?: string;
+}
+const { variant = 'general', race = '', races = [], title, id = 'enquiry' } = Astro.props;
+const endpoint = variant === 'event'
+  ? import.meta.env.PUBLIC_EVENT_ENQUIRY_ENDPOINT || '/mail/event_enquiry.php'
+  : import.meta.env.PUBLIC_ENQUIRY_ENDPOINT || '/mail/enquiry.php';
+const field = 'w-full rounded-xl border border-navy-200 bg-white px-4 py-3 font-normal text-navy-900 transition focus:border-flame-500 focus:outline-none focus:ring-4 focus:ring-flame-500/15';
+const label = 'grid gap-1.5 text-sm font-semibold text-navy-900';
+---
+<form
+  id={id}
+  method="post"
+  action={endpoint}
+  data-enquiry
+  data-endpoint={endpoint}
+  data-email={site.email}
+  data-whatsapp={site.whatsapp}
+  class="grid gap-5 rounded-[2rem] bg-white p-7 shadow-2xl shadow-navy-900/10 ring-1 ring-navy-100 sm:grid-cols-2 sm:p-10"
+>
+  <div class="sm:col-span-2">
+    <h2 class="font-display text-4xl uppercase text-navy-900" set:html={title ?? (variant === 'event' ? 'Plan this <span class="text-flame-500">race trip</span>' : 'Send an <span class="text-flame-500">enquiry</span>')} />
+    <p class="mt-2 text-navy-900/60">{variant === 'event' ? 'Tell us a little about your trip and our team will call you back with package options and prices.' : 'Tell us where you want to run. We usually reply within a day.'}</p>
+  </div>
+
+  <label class={label}>Full name
+    <input name="name" required autocomplete="name" class={field} />
+  </label>
+  <label class={label}>Email
+    <input name="email" type="email" required autocomplete="email" class={field} />
+  </label>
+  <label class={label}>{variant === 'event' ? 'Mobile number' : 'Phone / WhatsApp'}
+    <input name={variant === 'event' ? 'mobile' : 'phone'} type="tel" required autocomplete="tel" inputmode="tel" pattern="[+0-9 ()-]{10,16}" title="10 to 12 digits, with country code if outside India" placeholder="+91" class={field} />
+  </label>
+
+  {variant === 'event' ? (
+    <>
+      <label class={label}>City
+        <input name="city" required autocomplete="address-level2" class={field} />
+      </label>
+      <label class={label}>Country
+        <input name="country" required autocomplete="country-name" value="India" class={field} />
+      </label>
+      <label class={label}>Race you’re interested in
+        <input name="event_interested" required value={race} class={field} />
+      </label>
+      <label class:list={[label, 'sm:col-span-2']}>Package
+        <select name="package" required class={field}>
+          <option value="" disabled selected>Select a package</option>
+          {packages.map((p) => <option value={p.value}>{p.value}</option>)}
+        </select>
+      </label>
+      <label class={label}>Travelling
+        <select name="travel-partner" required class={field}>
+          <option value="">Select an option</option>
+          <option value="Alone">Alone</option>
+          <option value="With Friends/spouse/kids">With friends / spouse / kids</option>
+        </select>
+      </label>
+      <label class={label}>Accommodation
+        <select name="accommodation" required class={field}>
+          <option value="">Select an option</option>
+          <option value="Single">Single room</option>
+          <option value="Shared">Shared room</option>
+        </select>
+      </label>
+      <label class:list={[label, 'sm:col-span-2']}>How did you hear about us? <span class="font-normal text-navy-900/50">(optional)</span>
+        <select name="hear-about-us" class={field}>
+          <option value="">Select an option</option>
+          <option value="Friend/Family">Friend / family</option>
+          <option value="Internet Search">Internet search</option>
+          <option value="Social Media">Social media</option>
+          <option value="Advertisement">Advertisement</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+    </>
+  ) : (
+    <>
+      <label class={label}>Race you’re interested in
+        <select name="subject" data-race-select required class={field}>
+          <option value="General enquiry">Not sure yet / general enquiry</option>
+          {races.map((r) => <option value={`Enquiry: ${r}`}>{r}</option>)}
+        </select>
+      </label>
+      <label class:list={[label, 'sm:col-span-2']}>Message
+        <textarea name="message" rows="5" required placeholder="Number of runners, travel dates, questions…" class={field}></textarea>
+      </label>
+    </>
+  )}
+
+  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+  <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+    <button type="submit" data-magnetic class="btn-primary !px-8 !py-4 disabled:opacity-60">Send enquiry <Icon name="arrow" class="size-4" /></button>
+    <p class="text-xs text-navy-900/50">No payment needed. Our team will contact you.</p>
+  </div>
+  <p data-status role="status" aria-live="polite" hidden
+    class="rounded-xl p-4 text-sm font-semibold sm:col-span-2 data-[kind=busy]:bg-navy-50 data-[kind=busy]:text-navy-700 data-[kind=ok]:bg-green-50 data-[kind=ok]:text-green-800 data-[kind=error]:bg-red-50 data-[kind=error]:text-red-800 [&_a]:underline"></p>
+</form>
+<script>
+  import '../scripts/enquiry.ts';
+</script>

@@ -8,6 +8,9 @@ export const site = {
   description:
     'CYRUNS Miles creates complete marathon travel packages for Indian runners: guaranteed race entry, travel, stay and on-ground support for SuperHalfs, World Marathon Majors and races across India.',
   email: 'miles@cyruns.com',
+  supportEmail: 'support@cyruns.com',
+  address: 'E-490, SOBO Center, South Bopal, Ahmedabad, Gujarat 380058, India',
+  mapsHref: 'https://www.google.com/maps/search/?api=1&query=SOBO+Center+South+Bopal+Ahmedabad',
   phone: '+91 63515 80588',
   phoneHref: 'tel:+916351580588',
   whatsapp: '916351580588', // assumed to be the same number; confirm
@@ -45,14 +48,26 @@ export const values = [
   { title: 'Dedication', text: 'Dedicated, hard-working professionals who will go the extra mile for you.' },
 ];
 
+// From the previous site's "Commitment from CYRUNS MILES" list.
 export const commitments = [
-  { title: 'Guaranteed race entry', text: 'Secured bibs for runners of every level, even for races that sell out.' },
-  { title: 'Athlete-first itineraries', text: 'Travel planned around race day: rest, carb-loading, kit collection and recovery.' },
-  { title: 'Plans tailored to you', text: 'Packages shaped around your goals, budget and travel dates.' },
-  { title: 'Comfortable stays', text: 'Value-for-money accommodation close to the start line.' },
-  { title: 'Experienced team', text: 'A team with vast experience taking care of every detail, 24/7 on the ground.' },
-  { title: 'A real community', text: 'Train, travel and celebrate with a strong community of endurance athletes.' },
+  { title: 'Guaranteed race entry', text: 'Guaranteed race entry, accessible to runners of every level.' },
+  { title: 'Experienced team', text: 'A team with vast experience to take care of all your needs.' },
+  { title: 'Athlete-first itineraries', text: 'Itineraries built around what athletes need: rest, carb-loading, kit collection and recovery.' },
+  { title: 'Unmatched logistics', text: 'Logistics support that lets you focus solely on your performance.' },
+  { title: 'A dedicated team on your trip', text: 'Best-in-class service, with a dedicated team available throughout your trip.' },
+  { title: 'A real community', text: 'A strong community of endurance athletes to train, travel and celebrate with.' },
+  { title: 'Plans tailored to you', text: 'Plans tailored to your goals, budget and travel dates.' },
+  { title: 'Led by a marathoner', text: 'Our founder is a marathoner and coach with 100+ international and national marathons and half marathons, so our services are built around runners.' },
+  { title: 'A trusted name', text: 'CYRUNS is known for reliability and a commitment to excellence.' },
+  { title: 'Comfortable stays', text: 'Value-for-money, comfortable accommodation close to the action.' },
 ];
+
+// Package options offered in the previous site's event enquiry form.
+export const packages = [
+  { name: 'Explorer package', value: 'Explorer Package (Entry + Stay + Air ticket + Visa Services)', includes: ['Guaranteed race entry', 'Hotel stay', 'Air tickets', 'Visa services'], featured: true },
+  { name: 'Classic package', value: 'Classic package (Entry + Stay)', includes: ['Guaranteed race entry', 'Hotel stay'], featured: false },
+];
+
 
 export const founder = {
   name: 'Our founder', // TODO: add name and photo

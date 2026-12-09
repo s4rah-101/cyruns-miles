@@ -5,6 +5,7 @@
  * fetched once at build time, so pages render instantly with no loading
  * placeholders. If the API can't be reached (offline build, outage) we fall
  * back to the snapshot in src/data/events.snapshot.json so a build never fails.
+ * Refresh the snapshot with `npm run snapshot`.
  */
 import snapshot from '../data/events.snapshot.json';
 
@@ -22,6 +23,14 @@ export interface MilesEvent {
   banner: string | null;
   /** Paragraphs of description; lines like "Distance: 21 KM" are parsed into facts. */
   body: string[];
+  /** Hashtags, without the # */
+  hashtags: string[];
+  organizer: { name: string; logo: string | null } | null;
+  managedBy: { name: string; logo: string | null } | null;
+  /** Photos attached to the event in WordPress */
+  gallery: { thumb: string; full: string }[];
+  /** Google Maps embed or link, if one was added in WordPress */
+  map: string | null;
 }
 
 const DEFAULT_API =
@@ -63,7 +72,22 @@ function imageUrl(img: any): string | null {
   return img.sizes?.large || img.url || null;
 }
 
-function fromWordPress(raw: any): MilesEvent | null {
+function party(name: unknown, img: any) {
+  const n = typeof name === 'string' ? decode(name).trim() : '';
+  const logo = imageUrl(img);
+  return n || logo ? { name: n, logo } : null;
+}
+
+/** ACF map field: an <iframe> embed, a URL, or false. Returns a URL usable as an iframe/link. */
+function mapUrl(v: unknown): string | null {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const src = v.match(/src=["']([^"']+)["']/i)?.[1] ?? v.trim();
+  return /^https:\/\//.test(src) ? src : null;
+}
+
+const GALLERY_FIELDS = ['event_gallery_image1', 'event_gallery_image_2', 'event_gallery_image_3', 'event_gallery_image_4', 'event_gallery_image_5'];
+
+export function fromWordPress(raw: any): MilesEvent | null {
   const a = raw?.acf;
   if (!a?.event_date || !VISIBLE_ON_MILES.has(a.event_visibility)) return null;
   return {
@@ -78,6 +102,12 @@ function fromWordPress(raw: any): MilesEvent | null {
     poster: imageUrl(a.event_poster),
     banner: imageUrl(a.event_banner),
     body: htmlToParagraphs(a.event_details),
+    hashtags: [...new Set<string>((a.event_tags || '').match(/#[\p{L}\p{N}_]+/gu) ?? [])].map((t) => t.slice(1)),
+    organizer: party(a.organizer_name, a.organizer_image),
+    managedBy: party(a.managed_by, a.manager_logo),
+    gallery: GALLERY_FIELDS.map((k) => a[k]).filter((img) => img && typeof img === 'object' && img.url)
+      .map((img: any) => ({ thumb: img.sizes?.medium_large || img.sizes?.medium || img.url, full: img.url })),
+    map: mapUrl(a.event_map),
   };
 }
 
@@ -95,7 +125,7 @@ async function loadAll(): Promise<MilesEvent[]> {
     cache = events;
   } catch (err) {
     console.warn(`[events] Using bundled snapshot; could not load ${api}: ${(err as Error).message}`);
-    cache = snapshot as MilesEvent[];
+    cache = (snapshot as any[]).map(fromWordPress).filter(Boolean) as MilesEvent[];
   }
   return cache;
 }
