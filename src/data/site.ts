@@ -11,9 +11,9 @@ export const site = {
   supportEmail: 'support@cyruns.com',
   address: 'E-490, SOBO Center, South Bopal, Ahmedabad, Gujarat 380058, India',
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=SOBO+Center+South+Bopal+Ahmedabad',
-  phone: '+91 63515 80588',
-  phoneHref: 'tel:+916351580588',
-  whatsapp: '916351580588', // assumed to be the same number; confirm
+  phone: '+91 97147 17722',
+  phoneHref: 'tel:+919714717722',
+  whatsapp: '919714717722',
   logo: `${ASSETS}/logo/cyruns_miles_logo_small.png`,
   parentSite: 'https://cyruns.com/',
   yearsInBusiness: 6,
