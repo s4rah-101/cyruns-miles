@@ -20,6 +20,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const root = document.documentElement;
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
+// Every page except the home page gets calmer motion: shorter, smaller moves and fewer effects (Sarah, 22 Dec 2026).
+const calm = location.pathname !== '/';
+/** Pick the home-page value or the calmer value used on the other pages. */
+const c = <T,>(home: T, other: T): T => (calm ? other : home);
 const $$ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = document) => [...scope.querySelectorAll<T>(sel)];
 
 declare global { interface Window { __motion?: boolean; __lenis?: Lenis } }
@@ -28,7 +32,7 @@ window.__motion = true;
 if (reduce) {
   root.classList.add('motion-off');
 } else {
-  gsap.defaults({ ease: 'expo.out', duration: 1.1 });
+  gsap.defaults(calm ? { ease: 'power2.out', duration: 0.7 } : { ease: 'expo.out', duration: 1.1 });
   initSmoothScroll();
   initCurtain();
   initHero();
@@ -40,7 +44,7 @@ if (reduce) {
   initHorizontal();
   initMarquee();
   initSlideshow();
-  initMagnetic();
+  if (!calm) initMagnetic();
   initHeader();
   initProgress();
   window.addEventListener('load', () => ScrollTrigger.refresh());
@@ -101,21 +105,21 @@ function initCurtain() {
 function initHero() {
   const parts = $$('[data-hero]').sort((a, b) => Number(a.dataset.hero || 0) - Number(b.dataset.hero || 0));
   if (!parts.length) return;
-  const tl = gsap.timeline({ delay: 0.55 });
+  const tl = gsap.timeline({ delay: c(0.55, 0.35) });
   parts.forEach((el, i) => {
-    const at = i === 0 ? 0 : '-=0.85';
-    if (el.dataset.heroType === 'split') {
+    const at = i === 0 ? 0 : c('-=0.85', '-=0.55');
+    if (el.dataset.heroType === 'split' && !calm) {
       const split = SplitText.create(el, { type: 'lines,words', mask: 'lines', linesClass: 'split-mask' });
       tl.set(el, { autoAlpha: 1 }, at).from(split.words, { yPercent: 115, rotate: 4, duration: 1.3, stagger: 0.06 }, '<');
     } else if (el.dataset.heroType === 'image') {
-      tl.fromTo(el, { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: 2.2, ease: 'power3.out' }, 0);
+      tl.fromTo(el, { autoAlpha: 0, scale: c(1.25, 1.06) }, { autoAlpha: 1, scale: 1, duration: c(2.2, 1.2), ease: 'power3.out' }, 0);
     } else {
-      tl.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0 }, at);
+      tl.fromTo(el, { autoAlpha: 0, y: c(40, 16) }, { autoAlpha: 1, y: 0 }, at);
     }
   });
 
   // Hero content drifts up and fades as you scroll away
-  $$('[data-hero-scroll]').forEach((el) => {
+  if (!calm) $$('[data-hero-scroll]').forEach((el) => {
     gsap.to(el, {
       yPercent: -25, opacity: 0, ease: 'none',
       scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top top', end: 'bottom top', scrub: true },
@@ -126,7 +130,9 @@ function initHero() {
 /* ---------------- Scroll reveals ---------------- */
 function initReveals() {
   $$('[data-reveal]').forEach((el) => {
-    const type = el.dataset.reveal || 'up';
+    let type = el.dataset.reveal || 'up';
+    // Calm pages: no word-by-word or clip-wipe reveals, just a gentle fade-up.
+    if (calm && (type === 'split' || type === 'clip')) type = 'up';
     const delay = Number(el.dataset.revealDelay || 0);
     const st = { trigger: el, start: 'top 88%', once: true };
 
@@ -134,8 +140,8 @@ function initReveals() {
       case 'stagger': {
         gsap.set(el, { autoAlpha: 1 });
         // Explicit end values (not gsap.from): children with CSS transitions would otherwise be read mid-transition and stay hidden.
-        gsap.fromTo(el.children, { autoAlpha: 0, y: 50 }, {
-          autoAlpha: 1, y: 0, stagger: 0.09, delay, scrollTrigger: st,
+        gsap.fromTo(el.children, { autoAlpha: 0, y: c(50, 18) }, {
+          autoAlpha: 1, y: 0, stagger: c(0.09, 0.05), delay, scrollTrigger: st,
           onComplete: () => { gsap.set(el.children, { clearProps: 'transform,translate,opacity,visibility' }); },
         });
         break;
@@ -154,10 +160,10 @@ function initReveals() {
       }
       default: {
         const from: gsap.TweenVars = { autoAlpha: 0 };
-        if (type === 'up') from.y = 50;
-        if (type === 'left') from.x = -60;
-        if (type === 'right') from.x = 60;
-        if (type === 'scale') from.scale = 0.9;
+        if (type === 'up') from.y = c(50, 18);
+        if (type === 'left') from.x = c(-60, -20);
+        if (type === 'right') from.x = c(60, 20);
+        if (type === 'scale') from.scale = c(0.9, 0.97);
         gsap.fromTo(el, from, { autoAlpha: 1, x: 0, y: 0, scale: 1, delay, scrollTrigger: st });
       }
     }
@@ -174,7 +180,7 @@ function initCounters() {
     const obj = { v: 0 };
     el.textContent = `${pre}0${post}`;
     gsap.to(obj, {
-      v: target, duration: 2, ease: 'power3.out',
+      v: target, duration: c(2, 1.2), ease: 'power3.out',
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
       onUpdate: () => { el.textContent = `${pre}${Math.round(obj.v).toLocaleString('en-IN')}${post}`; },
     });
@@ -184,7 +190,7 @@ function initCounters() {
 /* ---------------- Parallax ---------------- */
 function initParallax() {
   $$('[data-parallax]').forEach((el) => {
-    const amount = Number(el.dataset.parallax || 0.15) * 100;
+    const amount = Number(el.dataset.parallax || 0.15) * 100 * c(1, 0.35);
     gsap.fromTo(el, { yPercent: -amount / 2 }, {
       yPercent: amount / 2, ease: 'none',
       scrollTrigger: { trigger: el.parentElement ?? el, start: 'top bottom', end: 'bottom top', scrub: true },
