@@ -47,10 +47,6 @@
 html.js:not(.motion-off) [data-reveal],
 html.js:not(.motion-off) [data-hero] { visibility: hidden; }
 
-/* Page transition curtain (only used when JS is on) */
-.page-curtain { display: none; }
-html.js:not(.motion-off) .page-curtain { display: flex; }
-
 /* Infinite marquee */
 .marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 

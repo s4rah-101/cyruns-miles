@@ -34,7 +34,6 @@ if (reduce) {
 } else {
   gsap.defaults(calm ? { ease: 'power2.out', duration: 0.7 } : { ease: 'expo.out', duration: 1.1 });
   initSmoothScroll();
-  initCurtain();
   initHero();
   initReveals();
   initCounters();
@@ -70,51 +69,22 @@ function initSmoothScroll() {
   gsap.ticker.lagSmoothing(0);
 }
 
-/* ---------------- Page transitions ---------------- */
-function initCurtain() {
-  const curtain = document.querySelector<HTMLElement>('[data-curtain]');
-  if (!curtain) return;
-  const label = curtain.querySelector('[data-curtain-label]');
-  // Reveal the page
-  gsap.timeline()
-    .to(label, { autoAlpha: 0, y: -20, duration: 0.4, ease: 'power2.in' })
-    .to(curtain, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '<0.05')
-    .set(curtain, { display: 'none' });
-
-  // Cover the page before leaving it for another internal page
-  document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
-    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target && a.target !== '_self') return;
-    if (a.hasAttribute('download') || a.hasAttribute('data-lightbox') || a.hasAttribute('data-no-transition')) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
-    if (url.pathname === location.pathname && url.search === location.search) return; // same page / hash link
-    e.preventDefault();
-    gsap.timeline({ onComplete: () => { location.href = url.href; } })
-      .set(curtain, { display: 'flex', yPercent: 100 })
-      .set(label, { autoAlpha: 0, y: 20 })
-      .to(curtain, { yPercent: 0, duration: 0.6, ease: 'expo.inOut' })
-      .to(label, { autoAlpha: 1, y: 0, duration: 0.3 }, '-=0.2');
-  });
-  // Coming back with the browser's back button restores a frozen page: make sure it is uncovered.
-  window.addEventListener('pageshow', (e) => { if (e.persisted) gsap.set(curtain, { display: 'none' }); });
-}
-
 /* ---------------- Hero intro ---------------- */
 function initHero() {
   const parts = $$('[data-hero]').sort((a, b) => Number(a.dataset.hero || 0) - Number(b.dataset.hero || 0));
   if (!parts.length) return;
-  const tl = gsap.timeline({ delay: c(0.55, 0.35) });
+  // No loader screen: the hero starts straight away and finishes within about a second (Sarah, 22 Dec 2026).
+  const tl = gsap.timeline({ delay: 0.05 });
   parts.forEach((el, i) => {
-    const at = i === 0 ? 0 : c('-=0.85', '-=0.55');
+    const at = i === 0 ? 0 : c('-=0.75', '-=0.5');
     if (el.dataset.heroType === 'split' && !calm) {
       const split = SplitText.create(el, { type: 'lines,words', mask: 'lines', linesClass: 'split-mask' });
-      tl.set(el, { autoAlpha: 1 }, at).from(split.words, { yPercent: 115, rotate: 4, duration: 1.3, stagger: 0.06 }, '<');
+      tl.set(el, { autoAlpha: 1 }, at).from(split.words, { yPercent: 115, rotate: 4, duration: 0.9, stagger: 0.04 }, '<');
     } else if (el.dataset.heroType === 'image') {
-      tl.fromTo(el, { autoAlpha: 0, scale: c(1.25, 1.06) }, { autoAlpha: 1, scale: 1, duration: c(2.2, 1.2), ease: 'power3.out' }, 0);
+      // The photo is shown at once (no fade from black), only a gentle settle in scale.
+      tl.fromTo(el, { autoAlpha: 1, scale: c(1.12, 1.04) }, { autoAlpha: 1, scale: 1, duration: c(1.6, 1), ease: 'power3.out' }, 0);
     } else {
-      tl.fromTo(el, { autoAlpha: 0, y: c(40, 16) }, { autoAlpha: 1, y: 0 }, at);
+      tl.fromTo(el, { autoAlpha: 0, y: c(40, 16) }, { autoAlpha: 1, y: 0, duration: c(0.9, 0.6) }, at);
     }
   });
 

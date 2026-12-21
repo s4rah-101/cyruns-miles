@@ -5,7 +5,7 @@ const { eyebrow, title, intro, image } = Astro.props;
 <section class="grain relative overflow-hidden bg-navy-950 pb-16 pt-40 text-white sm:pb-24 sm:pt-48">
   {image && (
     <div class="absolute inset-0 overflow-hidden opacity-40">
-      <img src={image} alt="" data-hero="0" data-hero-type="image" data-parallax="0.2" class="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover" />
+      <img src={image} alt="" data-hero="0" data-hero-type="image" fetchpriority="high" data-parallax="0.2" class="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover" />
     </div>
   )}
   <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/20"></div>
