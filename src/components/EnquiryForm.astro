@@ -43,7 +43,7 @@ const label = 'grid gap-1.5 text-sm font-semibold text-navy-900';
     <input name="email" type="email" required autocomplete="email" class={field} />
   </label>
   <label class={label}>{variant === 'event' ? 'Mobile number' : 'Phone / WhatsApp'}
-    <input name={variant === 'event' ? 'mobile' : 'phone'} type="tel" required autocomplete="tel" inputmode="tel" pattern="[+0-9 ()-]{10,16}" title="10 to 12 digits, with country code if outside India" placeholder="+91" class={field} />
+    <input name={variant === 'event' ? 'mobile' : 'phone'} type="tel" required autocomplete="tel" inputmode="tel" pattern="[+0-9 \(\)\.\-]{7,22}" title="Phone number with country code, e.g. +91 98765 43210 or +1 312 555 0199" placeholder="+91 / +44 / +1 …" class={field} />
   </label>
 
   {variant === 'event' ? (
@@ -52,7 +52,7 @@ const label = 'grid gap-1.5 text-sm font-semibold text-navy-900';
         <input name="city" required autocomplete="address-level2" class={field} />
       </label>
       <label class={label}>Country
-        <input name="country" required autocomplete="country-name" value="India" class={field} />
+        <input name="country" required autocomplete="country-name" placeholder="e.g. India, UK, USA" class={field} />
       </label>
       <label class={label}>Race you’re interested in
         <input name="event_interested" required value={race} class={field} />

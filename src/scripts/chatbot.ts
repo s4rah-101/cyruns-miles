@@ -149,7 +149,7 @@ function init(root: HTMLElement, d: Data) {
       <p class="text-xs font-bold uppercase tracking-wider text-flame-500">Send to the CYRUNS team</p>
       <input name="name" required autocomplete="name" placeholder="Your name" class="${field}" />
       <input name="email" type="email" required autocomplete="email" placeholder="Email" class="${field}" />
-      <input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 ()-]{10,16}" title="10 to 12 digits, with country code if outside India" placeholder="Phone / WhatsApp (+91…)" class="${field}" />
+      <input name="phone" type="tel" required autocomplete="tel" pattern="[+0-9 \\(\\)\\.\\-]{7,22}" title="Phone number with country code, e.g. +91 98765 43210 or +1 312 555 0199" placeholder="Phone / WhatsApp with country code" class="${field}" />
       <textarea name="message" required rows="3" class="${field}"></textarea>
       <button type="submit" class="btn-primary !py-2.5">Send to the team</button>
       <p class="text-[11px] leading-snug text-navy-900/50">We’ll email it to our team and open WhatsApp so you can send it to ${d.phone} too.</p>`;
