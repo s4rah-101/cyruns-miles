@@ -92,7 +92,8 @@ export function fromWordPress(raw: any): MilesEvent | null {
   if (!a?.event_date || !VISIBLE_ON_MILES.has(a.event_visibility)) return null;
   return {
     slug: raw.slug,
-    name: decode(a.event_name || raw.title?.rendered || ''),
+    // Sarah (21 Dec 2026): the Dubai race is called "Burj to Burj" on Miles, whatever WordPress says.
+    name: decode(a.event_name || raw.title?.rendered || '').replace(/Burj Race 2/gi, 'Burj to Burj'),
     date: ddmmyyyyToIso(a.event_date),
     location: a.event_location || '',
     tags: a.event_tags || '',
@@ -111,6 +112,56 @@ export function fromWordPress(raw: any): MilesEvent | null {
   };
 }
 
+/**
+ * Races added on the website itself rather than in WordPress, written in the same shape as
+ * the WordPress API so they render exactly like the others. If the same race is later added
+ * in WordPress (same slug), the WordPress version wins.
+ */
+const EXTRA_EVENTS: any[] = [
+  {
+    // Sarah (21 Dec 2026). Details from chicagomarathon.com (Abbott World Marathon Majors race).
+    slug: 'bank-of-america-chicago-marathon-2027',
+    acf: {
+      event_visibility: 'only_miles',
+      event_name: 'Bank of America Chicago Marathon 2027',
+      event_date: '10/10/2027',
+      event_location: 'Chicago, USA',
+      event_tags: '#ChicagoMarathon #ChicagoMarathon2027 #AbbottWMM #WorldMarathonMajors #RunChicago #Marathon2027 #42K #RunTheWorld',
+      event_registration_status: 'Open',
+      event_registration_code: '',
+      event_registration_url: '',
+      organizer_name: 'Bank of America Chicago Marathon',
+      managed_by: 'Cyruns Miles',
+      event_map: false,
+      event_poster: {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/2011_Chicago_Marathon_runners.jpg/1280px-2011_Chicago_Marathon_runners.jpg',
+      },
+      event_banner: {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/2011_Chicago_Marathon_runners.jpg/1280px-2011_Chicago_Marathon_runners.jpg',
+      },
+      event_details: `
+<p>Run one of the six-star World Marathon Majors through the streets of the Windy City.</p>
+<p>The Bank of America Chicago Marathon is one of the Abbott World Marathon Majors, alongside Tokyo, Boston, London, Berlin, New York and Sydney. Held every year on the second Sunday of October, it draws around 55,000 runners from more than 100 countries.</p>
+<p>The course is a single loop that starts and finishes in Grant Park and takes you through 29 of Chicago’s neighbourhoods. It is famously flat and fast: eight world records have been set here, making it one of the best places in the world to chase a personal best.</p>
+<p>Around 1.7 million spectators line the streets, with 20 aid stations along the route. The final stretch brings you down Columbus Drive to the finish in Grant Park.</p>
+<p>General entry for 2027 is closed, but guaranteed entries are still available through the official Tour Operator Program. Talk to us about a package with race entry, travel and stay.</p>
+<p>Race Detail:</p>
+<p>Race Date: Sunday, 10th October 2027<br />
+Distance: 42.195 KM (Marathon)<br />
+Start Time: 7:30 AM (professional start); waves from 7:35 AM<br />
+Start Location: Grant Park, Chicago<br />
+Finish Line: Grant Park, Chicago (via Columbus Drive)</p>
+<p>Course time limit is 6 hours 30 minutes (about 9:19 min/km). Details are from the official Chicago Marathon website and may change. Photo: Benjamin Lipsman, CC BY 2.0, via Wikimedia Commons.</p>`,
+    },
+  },
+];
+
+function withExtras(events: MilesEvent[]): MilesEvent[] {
+  const slugs = new Set(events.map((e) => e.slug));
+  const extras = EXTRA_EVENTS.map(fromWordPress).filter((e): e is MilesEvent => !!e && !slugs.has(e.slug));
+  return [...events, ...extras];
+}
+
 let cache: MilesEvent[] | undefined;
 
 async function loadAll(): Promise<MilesEvent[]> {
@@ -122,10 +173,10 @@ async function loadAll(): Promise<MilesEvent[]> {
     const data = await res.json();
     const events = (data as any[]).map(fromWordPress).filter(Boolean) as MilesEvent[];
     if (!events.length) throw new Error('no events returned');
-    cache = events;
+    cache = withExtras(events);
   } catch (err) {
     console.warn(`[events] Using bundled snapshot; could not load ${api}: ${(err as Error).message}`);
-    cache = (snapshot as any[]).map(fromWordPress).filter(Boolean) as MilesEvent[];
+    cache = withExtras((snapshot as any[]).map(fromWordPress).filter(Boolean) as MilesEvent[]);
   }
   return cache;
 }

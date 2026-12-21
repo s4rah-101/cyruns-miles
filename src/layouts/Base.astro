@@ -14,7 +14,7 @@ interface Props {
   overlayHeader?: boolean;
 }
 const { title, description = site.description, image = site.logo, overlayHeader = false } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: Marathon travel for Indian runners`;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: Marathon travel for runners`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -36,7 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={image} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#013d77" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,7 +49,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         '@type': 'TravelAgency',
         name: site.name,
         url: Astro.site?.href,
-        logo: site.logo,
+        logo: new URL(site.logo, Astro.site).href,
         email: site.email,
         telephone: site.phone,
         description: site.description,

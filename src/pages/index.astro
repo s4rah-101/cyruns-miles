@@ -12,15 +12,28 @@ import { getUpcomingEvents, displayName, formatDate, cityOf } from '../lib/event
 import { heroSlides, stats, values, commitments, gallery, superhalfs, site } from '../data/site';
 
 const events = await getUpcomingEvents();
-const next = events[0];
-const featured = events.slice(0, 8);
-const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
+const next = events.find((e) => /burj/i.test(e.slug + ' ' + e.name)) ?? events[0];
+// Sarah (21 Dec 2026): always show the Chicago Marathon on the home page, even when it falls outside the first 8 races.
+const pinned = events.filter((e) => /chicago-marathon/.test(e.slug));
+const featured = [...new Set([...events.slice(0, 8), ...pinned])].sort((a, b) => a.date.localeCompare(b.date));
+// The Tawang gate photo (slider-3) is kept for other pages but left out of the home slideshow.
+const homeSlides = heroSlides.filter((s) => !s.src.includes('slider-3'));
+const europaTiles = [
+  { city: 'Napoli' },
+  { city: 'Warsaw' },
+  { city: 'Belgrade' },
+  { city: 'Vienna' },
+  { city: 'Riga' },
+  { city: 'Stockholm' },
+].map((t) => ({ ...t, src: `/assets/img/superhalfs-europa/${t.city.toLowerCase()}.jpg` }));
+const hiddenFromMarquee = ['Old Town Square', 'Olympic Stadium'];
+const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])].filter((c) => !hiddenFromMarquee.includes(c));
 ---
 <Base overlayHeader>
   <!-- Hero: full-screen slideshow with a split-text headline -->
   <section class="grain relative flex min-h-[100svh] items-end overflow-hidden bg-navy-950 text-white">
     <div data-slideshow data-hero="0" data-hero-type="image" class="absolute inset-0">
-      {heroSlides.map((s, i) => (
+      {homeSlides.map((s, i) => (
         <div data-slide class="absolute inset-0 overflow-hidden">
           <img src={s.src} alt={i === 0 ? s.alt : ''} class="size-full object-cover" fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
@@ -32,7 +45,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
     <div class="container-page relative pb-14 pt-40 sm:pb-20" data-hero-scroll>
       <div class="grid items-end gap-12 lg:grid-cols-[1fr_auto]">
         <div>
-          <p class="eyebrow" data-hero="1">Marathon travel for Indian runners</p>
+          <p class="eyebrow" data-hero="1">Marathon travel for runners</p>
           <h1 class="h-display mt-6 text-[clamp(3.25rem,8.5vw,8.5rem)]" data-hero="2" data-hero-type="split">
             Run the world.<br /><span class="text-flame-500">We handle the rest.</span>
           </h1>
@@ -67,7 +80,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
           Scroll to explore
         </span>
         <span class="flex gap-2">
-          {heroSlides.map(() => <span data-slide-dot class="h-1 w-8 rounded-full bg-white/25 transition-colors duration-500 data-[active]:bg-flame-500"></span>)}
+          {homeSlides.map(() => <span data-slide-dot class="h-1 w-8 rounded-full bg-white/25 transition-colors duration-500 data-[active]:bg-flame-500"></span>)}
         </span>
       </div>
     </div>
@@ -80,7 +93,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
     <div class="container-page">
       <p class="eyebrow" data-reveal="fade">Why CYRUNS Miles</p>
       <p data-scrub-words class="mt-8 max-w-5xl text-3xl font-bold leading-[1.2] tracking-tight text-navy-900 sm:text-5xl">
-        We’re runners who plan race trips for runners. Guaranteed entry, flights, stays and race-day support, sorted, so the only thing you have to think about is the <span class="text-flame-500">finish line.</span>
+        We’re runners who plan race trips for runners. Guaranteed entry, flights, stay and race-day support, sorted, so the only thing you have to think about is the <span class="text-flame-500">finish line.</span>
       </p>
       <dl class="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-navy-100 ring-1 ring-navy-100 md:grid-cols-4" data-reveal="stagger">
         {stats.map((s) => (
@@ -99,7 +112,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
       <SectionHeading eyebrow="Upcoming adventures" title="Pick your next <span class='text-flame-500'>start line</span>" />
       <div class="flex items-center gap-6">
         <div class="hidden h-1 w-40 overflow-hidden rounded-full bg-navy-100 lg:block"><div data-hscroll-bar class="h-full origin-left scale-x-0 bg-flame-500"></div></div>
-        <a href="/events/" class="btn-navy">All {events.length} races <Icon name="arrow" class="size-4" /></a>
+        <a href="/events/" class="btn-navy">All races <Icon name="arrow" class="size-4" /></a>
       </div>
     </div>
     <div class="mt-12 lg:mt-14">
@@ -107,7 +120,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
         {featured.map((e) => <EventCard event={e} class="w-[80vw] shrink-0 snap-start sm:w-[22rem]" />)}
         <a href="/events/" class="group flex w-[80vw] shrink-0 snap-start flex-col justify-between rounded-[1.75rem] bg-navy-950 p-8 text-white sm:w-[22rem]">
           <span class="eyebrow">The full calendar</span>
-          <span class="h-display text-6xl">See all<br /><span class="text-flame-500">{events.length} races</span></span>
+          <span class="h-display text-6xl">See all<br /><span class="text-flame-500">races</span></span>
           <span class="flex size-14 items-center justify-center rounded-full bg-flame-500 transition duration-500 group-hover:-rotate-45 group-hover:scale-110"><Icon name="arrow" /></span>
         </a>
       </div>
@@ -132,7 +145,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
         <SectionHeading eyebrow="About us" title="Built by runners, <span class='text-flame-500'>for runners</span>" />
         <div class="mt-7 space-y-4 text-lg leading-relaxed text-navy-900/75" data-reveal>
           <p>CYRUNS Miles combines world-class races with unforgettable travel. Explore new routes, conquer challenging courses and immerse yourself in vibrant cultures.</p>
-          <p>Our team provides full support and a worry-free package, so you can focus solely on your run. Our founder is a marathoner and coach with over 100 races behind him, so every itinerary is built around what athletes actually need.</p>
+          <p>Our team provides full support and a worry-free package, so you can focus solely on your run. Our founder is a marathoner and coach with over 220 races behind him, so every itinerary is built around what athletes actually need.</p>
         </div>
         <ul class="mt-9 grid gap-3 sm:grid-cols-2" data-reveal="stagger">
           {commitments.slice(0, 4).map((c) => (
@@ -152,17 +165,12 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
     <div class="absolute -left-40 top-20 size-[36rem] rounded-full bg-navy-700/40 blur-3xl"></div>
     <div class="container-page relative grid items-center gap-16 lg:grid-cols-[1.1fr_1fr]">
       <div>
-        <SectionHeading dark eyebrow="SuperHalfs" title="Six cities. <span class='text-flame-400'>One SuperMedal.</span>" intro={superhalfs.intro} />
-        <dl class="mt-12 grid max-w-md grid-cols-3 gap-6" data-reveal="stagger">
-          {superhalfs.stats.map((s) => (
-            <div class="flex flex-col-reverse border-l border-white/15 pl-4"><dd class="h-display text-6xl text-flame-400" data-count>{s.value}</dd><dt class="mt-1 text-sm text-navy-200">{s.label}</dt></div>
-          ))}
-        </dl>
-        <p class="mt-10 max-w-md font-semibold text-white" data-reveal>Embark on a journey through six stunning half marathons in Lisbon, Prague, Berlin, Copenhagen, Cardiff and Valencia.</p>
+        <SectionHeading dark eyebrow="SuperHalfs" title="12 cities. <span class='text-flame-400'>One SuperMedal.</span>" intro={superhalfs.intro} />
+        <p class="mt-10 max-w-md font-semibold text-white" data-reveal>Embark on a journey through 12 stunning half marathons across Europe, from Lisbon to Stockholm.</p>
         <ol class="mt-6 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
-          {superhalfs.cities.map((c, i) => (
+          {superhalfs.cities.slice(0, 6).map((c, i) => (
             <li class="group flex items-baseline gap-3 border-b border-white/10 py-3">
-              <span class="text-xs font-bold text-flame-400">0{i + 1}</span>
+              <span class="text-xs font-bold text-flame-400">{String(i + 1).padStart(2, '0')}</span>
               <span class="font-display text-2xl uppercase transition duration-300 group-hover:translate-x-1 group-hover:text-flame-300">{c}</span>
             </li>
           ))}
@@ -174,6 +182,29 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
           <img src={superhalfs.image} alt="CYRUNS Miles runners at a SuperHalfs race" loading="lazy" class="aspect-[4/5] w-full object-cover" />
         </div>
         <img src={superhalfs.logo} alt="" loading="lazy" data-parallax="-0.5" class="absolute -left-6 -top-6 w-28 rounded-2xl bg-white p-3 shadow-2xl sm:w-36" />
+      </div>
+    </div>
+    <!-- SuperHalfs Europa: photo collage on the left, the 6 newer cities on the right (Sarah, 21 Dec 2026) -->
+    <div class="container-page relative mt-24 grid items-center gap-16 sm:mt-32 lg:grid-cols-[1fr_1.1fr]">
+      <div class="relative order-2 lg:order-1">
+        <div data-reveal="clip" class="grid aspect-[4/5] grid-cols-3 grid-rows-2 gap-2 overflow-hidden rounded-[2rem] bg-white p-2 shadow-2xl">
+          {europaTiles.map((t) => (
+            <div class="group overflow-hidden rounded-xl">
+              <img src={t.src} alt={`SuperHalfs ${t.city} half marathon`} loading="lazy" class="size-full object-cover transition duration-[1.2s] ease-out-expo group-hover:scale-105" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="order-1 lg:order-2">
+        <SectionHeading dark eyebrow="SuperHalfs Europa" title="6 new cities. <span class='text-flame-400'>Same SuperMedal spirit.</span>" intro="SuperHalfs Europa takes the series to six more European capitals and coastal cities, each with its own half marathon course and a city worth staying on for." />
+        <ol class="mt-10 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
+          {europaTiles.map((t, i) => (
+            <li class="group flex items-baseline gap-3 border-b border-white/10 py-3">
+              <span class="text-xs font-bold text-flame-400">{String(i + 7).padStart(2, '0')}</span>
+              <span class="font-display text-2xl uppercase transition duration-300 group-hover:translate-x-1 group-hover:text-flame-300">{t.city}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
@@ -221,6 +252,6 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])];
     </div>
   </section>
 
-  <Marquee items={['Guaranteed entry', 'Flights & stays', 'Race-day support', 'Visa help', 'Community']} class="bg-navy-950 text-white" reverse speed={50} />
+  <Marquee items={['Guaranteed entry', 'Flights & stay', 'Race-day support', 'Visa guidance', 'Community connect']} class="bg-navy-950 text-white" reverse speed={50} />
   <CtaBand />
 </Base>

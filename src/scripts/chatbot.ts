@@ -99,7 +99,7 @@ function init(root: HTMLElement, d: Data) {
       { label: 'SuperHalfs', run: showSuperHalfs },
       { label: 'Packages', run: showPackages },
       { label: 'Ask the team a question', run: () => askTeam() },
-      { label: 'About us', run: () => say('CYRUNS Miles was founded by a marathoner and coach with 100+ races behind him. We’ve planned race trips for Indian runners for over 6 years.', [{ label: 'Our story', href: '/about/' }]) },
+      { label: 'About us', run: () => say('CYRUNS Miles was founded by a marathoner and coach with 220+ races behind him. We’ve planned race trips for runners for over 10 years.', [{ label: 'Our story', href: '/about/' }]) },
       { label: 'Gallery', run: () => say('Here are photos from our trips to Prague, Berlin, Cardiff, Valencia, Lisbon and more.', [{ label: 'Open the gallery', href: '/gallery/' }]) },
       { label: 'Contact details', run: showContact },
     ];
@@ -112,7 +112,7 @@ function init(root: HTMLElement, d: Data) {
   }
   function showSuperHalfs() {
     const sh = d.races.filter((r) => r.superhalf);
-    say(`SuperHalfs is a series of six half marathons in ${d.superhalfCities.join(', ')}. Finish all six within 60 months to earn the SuperMedal.`,
+    say(`SuperHalfs now runs in ${d.superhalfCities.length} cities: ${d.superhalfCities.join(', ')}. Finish the six original races within 60 months to earn the SuperMedal.`,
       [{ label: 'About the series', href: '/superhalfs/' }, ...sh.slice(0, 4).map(raceLink)]);
   }
   function showPackages() {

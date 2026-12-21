@@ -1,22 +1,22 @@
 // Site-wide content for CYRUNS Miles. Edit here to update text across the site.
 
-export const ASSETS = 'https://miles.cyruns.com/assets/img'; // TODO: move images into /public before launch
+export const ASSETS = '/assets/img'; // images live in public/assets/img (copied from the old miles.cyruns.com site)
 
 export const site = {
   name: 'CYRUNS Miles',
   tagline: 'Run the world. We handle the rest.',
   description:
-    'CYRUNS Miles creates complete marathon travel packages for Indian runners: guaranteed race entry, travel, stay and on-ground support for SuperHalfs, World Marathon Majors and races across India.',
+    'CYRUNS Miles creates complete marathon travel packages for runners: guaranteed race entry, travel, stay and on-ground support for SuperHalfs, World Marathon Majors and races across India.',
   email: 'miles@cyruns.com',
   supportEmail: 'support@cyruns.com',
-  address: 'E-490, SOBO Center, South Bopal, Ahmedabad, Gujarat 380058, India',
+  address: 'E-496, SOBO Center, South Bopal, Ahmedabad, Gujarat 380058, India',
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=SOBO+Center+South+Bopal+Ahmedabad',
   phone: '+91 97147 17722',
   phoneHref: 'tel:+919714717722',
   whatsapp: '919714717722',
   logo: `${ASSETS}/logo/cyruns_miles_logo_small.png`,
   parentSite: 'https://cyruns.com/',
-  yearsInBusiness: 6,
+  yearsInBusiness: 10,
   socials: [
     { label: 'Instagram', href: 'https://instagram.com/Cyruns.miles' },
     { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61558856407422' },
@@ -57,14 +57,14 @@ export const commitments = [
   { title: 'A dedicated team on your trip', text: 'Best-in-class service, with a dedicated team available throughout your trip.' },
   { title: 'A real community', text: 'A strong community of endurance athletes to train, travel and celebrate with.' },
   { title: 'Plans tailored to you', text: 'Plans tailored to your goals, budget and travel dates.' },
-  { title: 'Led by a marathoner', text: 'Our founder is a marathoner and coach with 100+ international and national marathons and half marathons, so our services are built around runners.' },
+  { title: 'Led by a marathoner', text: 'Our founder is a marathoner and coach with 220+ international and national marathons and half marathons, so our services are built around runners.' },
   { title: 'A trusted name', text: 'CYRUNS is known for reliability and a commitment to excellence.' },
   { title: 'Comfortable stays', text: 'Value-for-money, comfortable accommodation close to the action.' },
 ];
 
 // Package options offered in the previous site's event enquiry form.
 export const packages = [
-  { name: 'Explorer package', value: 'Explorer Package (Entry + Stay + Air ticket + Visa Services)', includes: ['Guaranteed race entry', 'Hotel stay', 'Air tickets', 'Visa services'], featured: true },
+  { name: 'Explorer package', value: 'Explorer Package (Entry + Stay + Air ticket + Visa Guidance)', includes: ['Guaranteed race entry', 'Hotel stay', 'Air tickets', 'Visa guidance'], featured: true },
   { name: 'Classic package', value: 'Classic package (Entry + Stay)', includes: ['Guaranteed race entry', 'Hotel stay'], featured: false },
 ];
 
@@ -72,15 +72,15 @@ export const packages = [
 export const founder = {
   name: 'Our founder', // TODO: add name and photo
   role: 'Marathoner, coach and founder of CYRUNS',
-  bio: 'A marathoner and coach with over 100 international and national marathons and half marathons behind him, and 28+ years in wellness and hospitality. Every CYRUNS Miles package is built around what runners actually need.',
+  bio: 'A marathoner and coach with over 220 international and national marathons and half marathons behind him, and 30+ years in wellness and hospitality. Every CYRUNS Miles package is built around what runners actually need.',
   linkedin: 'https://www.linkedin.com/in/rahulsharma1',
 };
 
 export const stats = [
-  { value: '6+', label: 'Years in sports travel' },
-  { value: '100+', label: 'Marathons run by our founder' },
-  { value: '6', label: 'SuperHalfs cities' },
-  { value: '28+', label: 'Years in wellness & hospitality' },
+  { value: '10+', label: 'Years in sports travel' },
+  { value: '220+', label: 'Marathons run by our founder' },
+  { value: '12', label: 'SuperHalfs cities' },
+  { value: '30+', label: 'Years in wellness & hospitality' },
 ];
 
 export const testimonials = [
@@ -126,11 +126,11 @@ export const superhalfs = {
   credentials:
     'Every SuperHalfs race is either a World Athletics Elite Road Race Label event or run on a World Championship course, certified by AIMS or awarded a 5 Star Road Race standard by European Athletics. Many have seen world-record performances.',
   stats: [
-    { value: '6', label: 'Races' },
+    { value: '12', label: 'Races' },
     { value: '60', label: 'Months to complete' },
     { value: '1', label: 'SuperMedal' },
   ],
-  cities: ['Lisbon', 'Prague', 'Berlin', 'Copenhagen', 'Cardiff', 'Valencia'],
+  cities: ['Lisbon', 'Prague', 'Berlin', 'Copenhagen', 'Cardiff', 'Valencia', 'Napoli', 'Warsaw', 'Belgrade', 'Vienna', 'Riga', 'Stockholm'],
 };
 
 // DRAFT answers written for the rebuild: confirm with the CYRUNS team before launch.
