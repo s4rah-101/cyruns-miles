@@ -7,7 +7,7 @@
  * back to the snapshot in src/data/events.snapshot.json so a build never fails.
  * Refresh the snapshot with `npm run snapshot`.
  */
-import { europa, europaSlug } from '../data/superhalfs-races';
+import { europa, europaSlug, originals } from '../data/superhalfs-races';
 import snapshot from '../data/events.snapshot.json';
 
 export interface MilesEvent {
@@ -198,10 +198,16 @@ Women’s Course Record: ${r.recordWomen}</p>
   };
 }));
 
+// Latest race photos from superhalfs.com for the six SuperHalfs Originals (Sarah, 22 Dec 2026).
+const ORIGINALS_PHOTOS = new Map(originals.filter((r) => r.slug && r.image).map((r) => [r.slug!, r.image!]));
+
 function withExtras(events: MilesEvent[]): MilesEvent[] {
   const slugs = new Set(events.map((e) => e.slug));
   const extras = EXTRA_EVENTS.map(fromWordPress).filter((e): e is MilesEvent => !!e && !slugs.has(e.slug));
-  return [...events, ...extras];
+  return [...events, ...extras].map((e) => {
+    const photo = ORIGINALS_PHOTOS.get(e.slug);
+    return photo ? { ...e, poster: photo, banner: photo } : e;
+  });
 }
 
 let cache: MilesEvent[] | undefined;

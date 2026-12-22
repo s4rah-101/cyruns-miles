@@ -1,5 +1,6 @@
 // The 12 SuperHalfs races, in two series, as listed on superhalfs.com (checked 22 Dec 2026).
 // Sources: https://www.superhalfs.com/en/events/<city>/ and https://www.superhalfs.com/en/faqs/
+// Photos of the Originals are the race photos from superhalfs.com (public/assets/img/superhalfs-originals).
 // Dates are the next edition shown on superhalfs.com. Update them each year.
 
 export interface SuperHalfRace {
@@ -38,37 +39,37 @@ export const originals: SuperHalfRace[] = [
     city: 'Lisbon', country: 'Portugal', name: 'EDP Lisbon Half Marathon', date: '2027-03-07',
     about: 'Starts on the 25 de Abril bridge high above the Tagus, then runs flat and fast along the river to finish at the Jerónimos Monastery. The course has seen the half marathon world record set three times.',
     capacity: '21,000', cutoff: '3:00', recordMen: '57:20 · Jacob Kiplimo (2026)', recordWomen: '1:05:30 · Almaz Ayana (2023)',
-    slug: 'superhalfs-edp-lisbon-half-marathon',
+    slug: 'superhalfs-edp-lisbon-half-marathon', image: '/assets/img/superhalfs-originals/lisbon.jpg',
   },
   {
     city: 'Prague', country: 'Czech Republic', name: 'Generali Prague Half Marathon', date: '2027-04-03',
     about: 'A flat, fast loop through the historic centre with views of Prague Castle and a run past Charles Bridge. The race motto: “All runners are beautiful.”',
     capacity: '16,000', cutoff: '3:00', recordMen: '58:47 · Atsedu Tsegay (2012)', recordWomen: '1:04:52 · Joyciline Jepkosgei (2017)',
-    slug: 'superhalfs-prague-half-marathon',
+    slug: 'superhalfs-prague-half-marathon', image: '/assets/img/superhalfs-originals/prague.jpg',
   },
   {
     city: 'Berlin', country: 'Germany', name: 'Generali Berlin Half Marathon', date: '2027-04-04',
     about: 'A flat, super-fast sightseeing course that starts and finishes by the Chancellery, the Reichstag and the Brandenburg Gate. The race expo runs at the old Tempelhof Airport in the two days before.',
     capacity: '43,000', cutoff: '3:15', recordMen: '58:42 · Eric Kiptanui (2018)', recordWomen: '1:05:02 · Sheila Kiprotich Chepkirui (2022)',
-    slug: 'superhalfs-generali-berlin-half-marathon',
+    slug: 'superhalfs-generali-berlin-half-marathon', image: '/assets/img/superhalfs-originals/berlin.jpg',
   },
   {
     city: 'Copenhagen', country: 'Denmark', name: 'Copenhagen Half Marathon', date: '2027-09-19',
     about: 'Wide, flat, traffic-free roads through Nørrebro, Vesterbro and the inner city, finishing on Øster Allé. Geoffrey Kamworor set the half marathon world record here in 2019.',
     capacity: '30,000', cutoff: '3:00', recordMen: '58:01 · Geoffrey Kamworor (2019)', recordWomen: '1:04:44 · Likini Amebaw (2025)',
-    slug: 'superhalfs-copenhagen-half-marathon',
+    slug: 'superhalfs-copenhagen-half-marathon', image: '/assets/img/superhalfs-originals/copenhagen.jpg',
   },
   {
     city: 'Cardiff', country: 'Wales, UK', name: 'Cardiff Half Marathon', date: '2027-10-03',
     about: 'Runs past the Principality Stadium, Cardiff Castle, the Civic Centre and Cardiff Bay. Founded in 2003, it hosted the World Half Marathon Championships in 2016.',
     capacity: '27,500', cutoff: '4:00', recordMen: '59:30 · Leonard Langat (2019)', recordWomen: '1:05:52 · Edith Chelimo (2017)',
-    slug: 'superhalfs-pbs-cardiff-half-marathon',
+    slug: 'superhalfs-pbs-cardiff-half-marathon', image: '/assets/img/superhalfs-originals/cardiff.jpg',
   },
   {
     city: 'Valencia', country: 'Spain', name: 'Valencia Half Marathon Trinidad Alfonso', date: '2027-10-24',
     about: 'A city-centre course through Valencia’s streets and Maritime Quarter, rated Spain’s best and fastest half marathon. Letesenbet Gidey ran a world record here in 2021.',
     capacity: '25,000', cutoff: '2:45', recordMen: '57:30 · Yomif Kejelcha (2024)', recordWomen: '1:02:52 · Letesenbet Gidey (2021, WR)',
-    slug: 'superhalfs-valencia-half-marathon-trinidad-alfonso-zurich',
+    slug: 'superhalfs-valencia-half-marathon-trinidad-alfonso-zurich', image: '/assets/img/superhalfs-originals/valencia.jpg',
   },
 ];
 

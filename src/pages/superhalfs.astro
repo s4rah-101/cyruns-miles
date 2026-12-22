@@ -12,7 +12,7 @@ import { originals, europa, superhalfsSeries } from '../data/superhalfs-races';
 const ours = (await getUpcomingEvents()).filter(isSuperHalf);
 const posterFor = (slug?: string) => ours.find((e) => e.slug === slug)?.poster ?? undefined;
 const series = [
-  { key: 'originals', ...superhalfsSeries.originals, races: originals.map((r) => ({ ...r, image: posterFor(r.slug) ?? r.image, href: ours.some((e) => e.slug === r.slug) ? `/events/${r.slug}/` : '/contact/' })) },
+  { key: 'originals', ...superhalfsSeries.originals, races: originals.map((r) => ({ ...r, image: r.image ?? posterFor(r.slug), href: ours.some((e) => e.slug === r.slug) ? `/events/${r.slug}/` : '/contact/' })) },
   { key: 'europa', ...superhalfsSeries.europa, races: europa.map((r) => ({ ...r, href: `/events/${r.slug}/` })) },
 ];
 ---
