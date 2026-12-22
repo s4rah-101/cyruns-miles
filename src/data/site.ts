@@ -138,6 +138,6 @@ export const faqs = [
   { q: 'What is included in a CYRUNS Miles package?', a: 'Packages are tailored, but typically include guaranteed race entry, accommodation near the start, airport and race-day transfers, bib collection support, and an on-ground team. Flights, visas and sightseeing can be added on request.' },
   { q: 'I’m a first-time international runner. Is this for me?', a: 'Yes. We work with runners of every level and plan the trip around race day, so you can focus on running. Many of our runners did their first overseas race with us.' },
   { q: 'Do you help with visas?', a: 'Yes. We guide you through the visa process and provide the supporting documents you need for race travel.' },
-  { q: 'What is the SuperHalfs SuperMedal?', a: 'Finish all six SuperHalfs half marathons (Lisbon, Prague, Berlin, Copenhagen, Cardiff and Valencia) within 60 months and you earn the exclusive SuperMedal.' },
+  { q: 'What is the SuperHalfs SuperMedal?', a: 'SuperHalfs now has two six-race series, each with its own SuperMedal. Finish all six Originals (Lisbon, Prague, Berlin, Copenhagen, Cardiff, Valencia) or all six of SuperHalfs Europa by Generali (Napoli, Warsaw, Belgrade, Vienna, Riga, Stockholm), in any order and with no time limit.' },
   { q: 'How do I book?', a: 'Send us an enquiry through the contact form or WhatsApp with the race you’re interested in. We’ll share package options and pricing, and secure your entry once you confirm.' },
 ];

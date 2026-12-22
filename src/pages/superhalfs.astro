@@ -4,61 +4,66 @@ import PageHero from '../components/PageHero.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { getUpcomingEvents, isSuperHalf, displayName, formatDate, cityOf } from '../lib/events';
+import { getUpcomingEvents, isSuperHalf, formatDate } from '../lib/events';
 import { superhalfs } from '../data/site';
+import { originals, europa, superhalfsSeries } from '../data/superhalfs-races';
 
-const races = (await getUpcomingEvents()).filter(isSuperHalf);
-// The six SuperHalfs Europa cities (also on the home page). No race pages or dates yet, so they link to the enquiry form.
-const europa = ['Napoli', 'Warsaw', 'Belgrade', 'Vienna', 'Riga', 'Stockholm'].map((city) => ({
-  city, src: `/assets/img/superhalfs-europa/${city.toLowerCase()}.jpg`,
-}));
+// Posters for the Originals come from our own race pages (WordPress); the Europa photos are local.
+const ours = (await getUpcomingEvents()).filter(isSuperHalf);
+const posterFor = (slug?: string) => ours.find((e) => e.slug === slug)?.poster ?? undefined;
+const series = [
+  { key: 'originals', ...superhalfsSeries.originals, races: originals.map((r) => ({ ...r, image: posterFor(r.slug) ?? r.image, href: ours.some((e) => e.slug === r.slug) ? `/events/${r.slug}/` : '/contact/' })) },
+  { key: 'europa', ...superhalfsSeries.europa, races: europa.map((r) => ({ ...r, href: '/contact/' })) },
+];
 ---
-<Base title="SuperHalfs" description="Run the SuperHalfs half marathons across 12 European cities with CYRUNS Miles and earn the SuperMedal." overlayHeader>
-  <PageHero eyebrow="The SuperHalfs series" title="12 cities.<br/><span class='text-flame-500'>One SuperMedal.</span>" intro={superhalfs.intro} image={superhalfs.image} />
+<Base title="SuperHalfs" description="Run the SuperHalfs half marathons across 12 European cities with CYRUNS Miles: the six Originals and the new SuperHalfs Europa by Generali." overlayHeader>
+  <PageHero eyebrow="The SuperHalfs series" title="12 cities.<br/><span class='text-flame-500'>Two SuperMedals.</span>" intro={superhalfs.intro} image={superhalfs.image} />
 
-  <section class="py-16 sm:py-24">
-    <div class="container-page">
-      <SectionHeading eyebrow="Your road to the SuperMedal" title="The <span class='text-flame-500'>2027 calendar</span>" intro={superhalfs.credentials} />
-      <ol class="relative mt-16 space-y-6 pl-8 sm:pl-12">
-        <span aria-hidden="true" class="absolute bottom-0 left-0 top-0 w-0.5 bg-navy-100"><span data-timeline-line class="block h-full origin-top bg-flame-500"></span></span>
-        {races.map((r, i) => (
-          <li class="relative" data-reveal="right">
-            <span class="absolute -left-[3.05rem] top-6 flex size-10 items-center justify-center rounded-full bg-flame-500 font-extrabold text-white ring-4 ring-white sm:-left-[4.05rem]">{i + 1}</span>
-            <a href={`/events/${r.slug}/`} class="group grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-navy-100 transition duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-2xl sm:grid-cols-[240px_1fr_auto]">
-              {r.poster && <div class="h-full overflow-hidden"><img src={r.poster} alt="" loading="lazy" class="aspect-[7/5] size-full object-cover transition duration-[1.2s] ease-out-expo group-hover:scale-110 sm:aspect-auto sm:h-full" /></div>}
-              <div class="px-6 sm:px-0 sm:py-6">
-                <p class="text-sm font-bold uppercase tracking-wider text-flame-500">{formatDate(r.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                <h3 class="mt-1 font-display text-4xl uppercase text-navy-900">{cityOf(r)}</h3>
-                <p class="text-navy-900/70">{displayName(r)}</p>
-              </div>
-              <span class="mx-6 mb-6 flex size-12 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition duration-500 group-hover:-rotate-45 group-hover:bg-flame-500 group-hover:text-white sm:mb-0" aria-label="Details"><Icon name="arrow" class="size-5" /></span>
-            </a>
-          </li>
-        ))}
-        {europa.map((e, i) => (
-          <li class="relative" data-reveal="right">
-            <span class="absolute -left-[3.05rem] top-6 flex size-10 items-center justify-center rounded-full bg-navy-900 font-extrabold text-white ring-4 ring-white sm:-left-[4.05rem]">{races.length + i + 1}</span>
-            <a href="/contact/" class="group grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-navy-100 transition duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-2xl sm:grid-cols-[240px_1fr_auto]">
-              <div class="h-full overflow-hidden sm:h-[172px]"><img src={e.src} alt={`SuperHalfs ${e.city} half marathon`} loading="lazy" class="aspect-[7/5] size-full object-cover transition duration-[1.2s] ease-out-expo group-hover:scale-110 sm:aspect-auto sm:h-full" /></div>
-              <div class="px-6 sm:px-0 sm:py-6">
-                <p class="text-sm font-bold uppercase tracking-wider text-flame-500">SuperHalfs Europa · Dates to be announced</p>
-                <h3 class="mt-1 font-display text-4xl uppercase text-navy-900">{e.city}</h3>
-                <p class="text-navy-900/70">{e.city} Half Marathon. Enquire to get on our list.</p>
-              </div>
-              <span class="mx-6 mb-6 flex size-12 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition duration-500 group-hover:-rotate-45 group-hover:bg-flame-500 group-hover:text-white sm:mb-0" aria-label="Enquire"><Icon name="arrow" class="size-5" /></span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  {series.map((sr, si) => (
+    <section class:list={['py-16 sm:py-24', si === 1 && 'bg-navy-50/60']}>
+      <div class="container-page">
+        <SectionHeading eyebrow={si === 0 ? 'Series 1 · Races 1 to 6' : 'Series 2 · Races 7 to 12'} title={si === 0 ? "SuperHalfs <span class='text-flame-500'>Originals</span>" : "SuperHalfs Europa <span class='text-flame-500'>by Generali</span>"} intro={sr.intro} />
+        <ol class="relative mt-16 space-y-6 pl-8 sm:pl-12">
+          <span aria-hidden="true" class="absolute bottom-0 left-0 top-0 w-0.5 bg-navy-100"><span data-timeline-line class="block h-full origin-top bg-flame-500"></span></span>
+          {sr.races.map((r, i) => (
+            <li class="relative" data-reveal="right">
+              <span class:list={['absolute -left-[3.05rem] top-6 flex size-10 items-center justify-center rounded-full font-extrabold text-white ring-4 ring-white sm:-left-[4.05rem]', si === 0 ? 'bg-flame-500' : 'bg-navy-900']}>{si * 6 + i + 1}</span>
+              <a href={r.href} class="group grid overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-navy-100 transition duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-2xl sm:grid-cols-[260px_1fr]">
+                <div class="relative overflow-hidden">
+                  {r.image && <img src={r.image} alt={`${r.name}, ${r.city}`} loading="lazy" class="aspect-[7/5] size-full object-cover transition duration-[1.2s] ease-out-expo group-hover:scale-110 sm:absolute sm:inset-0 sm:aspect-auto" />}
+                </div>
+                <div class="p-6 sm:p-7">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <p class="text-sm font-bold uppercase tracking-wider text-flame-500">{formatDate(r.date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                      <h3 class="mt-1 font-display text-4xl uppercase text-navy-900">{r.city}</h3>
+                      <p class="font-semibold text-navy-900/80">{r.name} · {r.country}</p>
+                    </div>
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition duration-500 group-hover:-rotate-45 group-hover:bg-flame-500 group-hover:text-white" aria-hidden="true"><Icon name="arrow" class="size-5" /></span>
+                  </div>
+                  <p class="mt-4 text-navy-900/70">{r.about}</p>
+                  <dl class="mt-5 grid gap-x-6 gap-y-3 border-t border-navy-100 pt-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                    <div><dt class="text-xs font-bold uppercase tracking-wider text-navy-900/50">Runners</dt><dd class="font-semibold text-navy-900">{r.capacity}</dd></div>
+                    <div><dt class="text-xs font-bold uppercase tracking-wider text-navy-900/50">Cut-off</dt><dd class="font-semibold text-navy-900">{r.cutoff ?? 'Ask us'}</dd></div>
+                    <div><dt class="text-xs font-bold uppercase tracking-wider text-navy-900/50">Men’s record</dt><dd class="font-semibold text-navy-900">{r.recordMen}</dd></div>
+                    <div><dt class="text-xs font-bold uppercase tracking-wider text-navy-900/50">Women’s record</dt><dd class="font-semibold text-navy-900">{r.recordWomen}</dd></div>
+                  </dl>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+  <p class="container-page pb-4 pt-2 text-xs text-navy-900/50">Race dates, records and cut-off times are from <a class="underline" href="https://www.superhalfs.com/en/" target="_blank" rel="noopener">superhalfs.com</a> and may change. We’ll confirm the details for your trip when you enquire.</p>
 
   <section class="grain relative overflow-hidden bg-navy-950 py-20 text-white sm:py-28">
     <div class="container-page relative grid gap-12 md:grid-cols-3" data-reveal="stagger">
       {[
         { icon: 'medal', t: 'World-class courses', d: 'World Athletics label races and championship courses, many with world-record history.' },
         { icon: 'route', t: 'Run at your pace', d: 'It’s not about podiums. It’s about the joy of running and exploring new cities.' },
-        { icon: 'check', t: 'One team, six trips', d: 'We plan every leg of your series, so each trip feels as easy as the first.' },
+        { icon: 'check', t: 'One team, every trip', d: 'We plan every leg of your series, so each trip feels as easy as the first.' },
       ].map((f) => (
         <div>
           <Icon name={f.icon} class="size-10 text-flame-400" />
@@ -68,5 +73,5 @@ const europa = ['Napoli', 'Warsaw', 'Belgrade', 'Vienna', 'Riga', 'Stockholm'].m
       ))}
     </div>
   </section>
-  <CtaBand title="Start your SuperHalfs journey" text="Run one, or plan all six. We’ll build a package around your calendar." />
+  <CtaBand title="Start your SuperHalfs journey" text="Run one, finish a series, or chase both SuperMedals. We’ll build a package around your calendar." />
 </Base>

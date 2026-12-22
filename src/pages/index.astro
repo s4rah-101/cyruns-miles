@@ -165,7 +165,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])].filte
     <div class="absolute -left-40 top-20 size-[36rem] rounded-full bg-navy-700/40 blur-3xl"></div>
     <div class="container-page relative grid items-center gap-16 lg:grid-cols-[1.1fr_1fr]">
       <div>
-        <SectionHeading dark eyebrow="SuperHalfs" title="12 cities. <span class='text-flame-400'>One SuperMedal.</span>" intro={superhalfs.intro} />
+        <SectionHeading dark eyebrow="SuperHalfs" title="12 cities. <span class='text-flame-400'>Two SuperMedals.</span>" intro={superhalfs.intro} />
         <p class="mt-10 max-w-md font-semibold text-white" data-reveal>Embark on a journey through 12 stunning half marathons across Europe, from Lisbon to Stockholm.</p>
         <ol class="mt-6 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
           {superhalfs.cities.slice(0, 6).map((c, i) => (
@@ -196,7 +196,7 @@ const cities = [...new Set([...events.map(cityOf), ...superhalfs.cities])].filte
         </div>
       </div>
       <div class="order-1 lg:order-2">
-        <SectionHeading dark eyebrow="SuperHalfs Europa" title="6 new cities. <span class='text-flame-400'>Same SuperMedal spirit.</span>" intro="SuperHalfs Europa takes the series to six more European capitals and coastal cities, each with its own half marathon course and a city worth staying on for." />
+        <SectionHeading dark eyebrow="SuperHalfs Europa by Generali" title="6 new cities. <span class='text-flame-400'>Its own SuperMedal.</span>" intro="SuperHalfs Europa takes the series to six more European capitals and coastal cities, each with its own half marathon course and a city worth staying on for." />
         <ol class="mt-10 grid grid-cols-2 gap-x-8 sm:grid-cols-3" data-reveal="stagger">
           {europaTiles.map((t, i) => (
             <li class="group flex items-baseline gap-3 border-b border-white/10 py-3">
