@@ -8,6 +8,10 @@ import { getUpcomingEvents, isSuperHalf, displayName, formatDate, cityOf } from 
 import { superhalfs } from '../data/site';
 
 const races = (await getUpcomingEvents()).filter(isSuperHalf);
+// The six SuperHalfs Europa cities (also on the home page). No race pages or dates yet, so they link to the enquiry form.
+const europa = ['Napoli', 'Warsaw', 'Belgrade', 'Vienna', 'Riga', 'Stockholm'].map((city) => ({
+  city, src: `/assets/img/superhalfs-europa/${city.toLowerCase()}.jpg`,
+}));
 ---
 <Base title="SuperHalfs" description="Run the SuperHalfs half marathons across 12 European cities with CYRUNS Miles and earn the SuperMedal." overlayHeader>
   <PageHero eyebrow="The SuperHalfs series" title="12 cities.<br/><span class='text-flame-500'>One SuperMedal.</span>" intro={superhalfs.intro} image={superhalfs.image} />
@@ -28,6 +32,20 @@ const races = (await getUpcomingEvents()).filter(isSuperHalf);
                 <p class="text-navy-900/70">{displayName(r)}</p>
               </div>
               <span class="mx-6 mb-6 flex size-12 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition duration-500 group-hover:-rotate-45 group-hover:bg-flame-500 group-hover:text-white sm:mb-0" aria-label="Details"><Icon name="arrow" class="size-5" /></span>
+            </a>
+          </li>
+        ))}
+        {europa.map((e, i) => (
+          <li class="relative" data-reveal="right">
+            <span class="absolute -left-[3.05rem] top-6 flex size-10 items-center justify-center rounded-full bg-navy-900 font-extrabold text-white ring-4 ring-white sm:-left-[4.05rem]">{races.length + i + 1}</span>
+            <a href="/contact/" class="group grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-navy-100 transition duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-2xl sm:grid-cols-[240px_1fr_auto]">
+              <div class="h-full overflow-hidden sm:h-[172px]"><img src={e.src} alt={`SuperHalfs ${e.city} half marathon`} loading="lazy" class="aspect-[7/5] size-full object-cover transition duration-[1.2s] ease-out-expo group-hover:scale-110 sm:aspect-auto sm:h-full" /></div>
+              <div class="px-6 sm:px-0 sm:py-6">
+                <p class="text-sm font-bold uppercase tracking-wider text-flame-500">SuperHalfs Europa · Dates to be announced</p>
+                <h3 class="mt-1 font-display text-4xl uppercase text-navy-900">{e.city}</h3>
+                <p class="text-navy-900/70">{e.city} Half Marathon. Enquire to get on our list.</p>
+              </div>
+              <span class="mx-6 mb-6 flex size-12 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition duration-500 group-hover:-rotate-45 group-hover:bg-flame-500 group-hover:text-white sm:mb-0" aria-label="Enquire"><Icon name="arrow" class="size-5" /></span>
             </a>
           </li>
         ))}
