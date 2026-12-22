@@ -7,6 +7,7 @@
  * back to the snapshot in src/data/events.snapshot.json so a build never fails.
  * Refresh the snapshot with `npm run snapshot`.
  */
+import { europa, europaSlug } from '../data/superhalfs-races';
 import snapshot from '../data/events.snapshot.json';
 
 export interface MilesEvent {
@@ -156,6 +157,47 @@ Finish Line: Grant Park, Chicago (via Columbus Drive)</p>
   },
 ];
 
+// SuperHalfs Europa by Generali: six race pages built from superhalfs.com details (Sarah, 22 Dec 2026).
+const longDate = (iso: string) => {
+  const d = new Date(iso + 'T00:00:00Z');
+  const day = d.getUTCDate();
+  const sfx = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th';
+  return `${d.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}, ${day}${sfx} ${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}`;
+};
+EXTRA_EVENTS.push(...europa.map((r) => {
+  const [y, m, d] = r.date.split('-');
+  return {
+    slug: europaSlug(r.city),
+    acf: {
+      event_visibility: 'only_miles',
+      event_name: `SuperHalfs - ${r.name}`,
+      event_date: `${d}/${m}/${y}`,
+      event_location: `${r.city}, ${r.country}`,
+      event_tags: `#SuperHalfs #SuperHalfsEuropa #Generali #HalfMarathon #CYRUNSMiles #Run${r.city}`,
+      event_registration_status: 'Open',
+      event_registration_code: '',
+      event_registration_url: '',
+      organizer_name: r.name,
+      managed_by: 'Cyruns Miles',
+      event_map: false,
+      event_poster: { url: r.image },
+      event_banner: { url: r.image },
+      event_details: `
+<p>Run the ${r.name} in ${r.city}, one of the six races of SuperHalfs Europa by Generali.</p>
+<p>${r.about}</p>
+<p>SuperHalfs Europa by Generali is the new six-race series from SuperHalfs: Napoli, Warsaw, Belgrade, Vienna, Riga and Stockholm. Finish all six, in any order and with no time limit, to earn the Europa SuperMedal. We can plan this race on its own or as part of your series, with entry, travel, stay and on-ground support.</p>
+<p>Race Detail:</p>
+<p>Race Date: ${longDate(r.date)}<br />
+Distance: 21.0975 KM (Half Marathon)<br />
+Runners: ${r.capacity}<br />
+Cut-off Time: ${r.cutoff ?? 'Ask us'}<br />
+Men’s Course Record: ${r.recordMen}<br />
+Women’s Course Record: ${r.recordWomen}</p>
+<p>Details are from the official SuperHalfs website (superhalfs.com) and may change. We’ll confirm everything for your trip when you enquire.</p>`,
+    },
+  };
+}));
+
 function withExtras(events: MilesEvent[]): MilesEvent[] {
   const slugs = new Set(events.map((e) => e.slug));
   const extras = EXTRA_EVENTS.map(fromWordPress).filter((e): e is MilesEvent => !!e && !slugs.has(e.slug));
@@ -215,10 +257,10 @@ export interface EventFacts {
 export function splitFacts(e: MilesEvent): EventFacts {
   const intro: string[] = [];
   const facts: { label: string; value: string }[] = [];
-  const known = /^(Race Date|Distance|Start Time|Start Location|Finish Line)\s*:\s*(.+)$/i;
+  const known = /^(Race Date|Distance|Start Time|Start Location|Finish Line|Runners|Cut-off Time|Men’s Course Record|Women’s Course Record)\s*:\s*(.+)$/i;
   for (const p of e.body) {
     const m = p.match(known);
-    if (m) facts.push({ label: m[1].replace(/\b\w/g, (c) => c.toUpperCase()), value: m[2] });
+    if (m) facts.push({ label: m[1].replace(/(^|\s)\w/g, (c) => c.toUpperCase()), value: m[2] });
     else if (/^race detail:?$/i.test(p)) continue;
     else intro.push(p);
   }

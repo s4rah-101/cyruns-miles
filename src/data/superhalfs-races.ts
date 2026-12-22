@@ -28,6 +28,9 @@ export const superhalfsSeries = {
   },
 };
 
+/** Slug of the race page we build for each Europa race (see EXTRA_EVENTS in lib/events.ts). */
+export const europaSlug = (city: string) => `superhalfs-europa-${city.toLowerCase()}-half-marathon`;
+
 const europaImg = (city: string) => `/assets/img/superhalfs-europa/${city.toLowerCase()}.jpg`;
 
 export const originals: SuperHalfRace[] = [
@@ -100,4 +103,4 @@ export const europa: SuperHalfRace[] = [
     about: 'A late-summer race through the city centre with fast sections and waterfront views across the islands of Stockholm.',
     capacity: '20,000', recordMen: '1:03:03 · Diego Estrada (2023)', recordWomen: '1:11:07 · Isabellah Andersson (2011)',
   },
-].map((r) => ({ ...r, image: europaImg(r.city) }));
+].map((r) => ({ ...r, image: europaImg(r.city), slug: europaSlug(r.city) }));
